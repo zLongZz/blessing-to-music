@@ -1,0 +1,12 @@
+{
+  "scene": "婚礼",
+  "purpose": "祝福",
+  "selection": { "mode": "all" },
+  "arrangement": {
+    "title": "一盏纸灯",
+    "targetSeconds": 61,
+    "emotionSelection": true,
+    "emotionPerformance": true,
+    "performance": { "gesture": "articulation" }
+  }
+}

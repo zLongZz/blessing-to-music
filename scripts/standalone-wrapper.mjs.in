@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+// Blessing to Music. Run with --licenses for the copyright and license notices.
+import {spawn} from 'node:child_process';
+import {mkdtemp, mkdir, rm, writeFile, realpath} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {gunzipSync} from 'node:zlib';
+
+const version = __APP_VERSION__;
+const payload = `__BUNDLE_DATA__`;
+const files = () => JSON.parse(gunzipSync(Buffer.from(payload, 'base64')).toString('utf8'));
+
+function checkRuntime() {
+  if (Number(process.versions.node.split('.')[0]) < 24) throw new Error('请安装 Node.js 24 或更新版本。');
+}
+
+async function withRuntime(run) {
+  checkRuntime();
+  const root = await mkdtemp(join(tmpdir(), 'blessing-to-music-'));
+  try {
+    for (const [name, bytes] of files()) {
+      // Only files from the build-time manifest may be written below the private directory.
+      if (!name.split('/').every(part => /^[a-zA-Z0-9@_.-]+$/.test(part) && !['.', '..'].includes(part)))
+        throw new Error('Invalid runtime path: ' + name);
+      const path = join(root, ...name.split('/'));
+      await mkdir(dirname(path), {recursive: true});
+      await writeFile(path, Buffer.from(bytes, 'base64'), {flag: 'wx', mode: 0o600});
+    }
+    return await run(root);
+  } finally {
+    await rm(root, {recursive: true, force: true, maxRetries: 4, retryDelay: 50});
+  }
+}
+
+/** Use the same modules from JavaScript. Await all music/ASR work inside the callback. */
+export async function withMusicEngine(callback) {
+  if (typeof callback !== 'function') throw new TypeError('withMusicEngine requires a function');
+  return withRuntime(async root => {
+    const load = file => import(pathToFileURL(join(root, 'src', file)).href);
+    const main = await load('text-to-music.mjs');
+    const music = await load('music-function-v2.mjs');
+    return callback({...main, ...music});
+  });
+}
+
+async function runCli(args) {
+  checkRuntime();
+  if (args.length === 1 && args[0] === '--version') return console.log(version);
+  if (args.length === 1 && args[0] === '--licenses') {
+    for (const [file, bytes] of files().filter(([name]) => name === 'LICENSE' || name.startsWith('licenses/')))
+      console.log(file + '\n' + Buffer.from(bytes, 'base64').toString('utf8'));
+    return;
+  }
+  await withRuntime(async root => {
+    const child = spawn(process.execPath, [join(root, 'src', 'text-to-music-cli.mjs'), ...args], {stdio:'inherit'});
+    const forward = signal => child.kill(signal);
+    const onInterrupt = () => forward('SIGINT');
+    const onTerminate = () => forward('SIGTERM');
+    process.on('SIGINT', onInterrupt);
+    process.on('SIGTERM', onTerminate);
+    try {
+      const code = await new Promise((resolve, reject) => {
+        child.once('error', reject);
+        child.once('exit', (status, signal) => resolve(status ?? (signal === 'SIGINT' ? 130 : 1)));
+      });
+      process.exitCode = code;
+    } finally {
+      process.off('SIGINT', onInterrupt);
+      process.off('SIGTERM', onTerminate);
+    }
+  });
+}
+
+if (process.argv[1] && await realpath(process.argv[1]).catch(() => null) === fileURLToPath(import.meta.url)) {
+  try {
+    await runCli(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

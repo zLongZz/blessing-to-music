@@ -1,0 +1,13 @@
+{
+  "scene": "婚礼",
+  "purpose": "祝福",
+  "selection": {"mode": "all"},
+  "arrangement": {
+    "title": "亲友们的话",
+    "maxGroups": 10,
+    "targetSeconds": 181,
+    "emotionSelection": true,
+    "emotionPerformance": true,
+    "performance": {"gesture": "auto"}
+  }
+}

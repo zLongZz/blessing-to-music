@@ -1,0 +1,31 @@
+{
+  "name": "blessing-to-music",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turn spoken or written blessings into traceable, editable instrumental music.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "blessing-to-music": "wedding-music.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build-standalone.mjs",
+    "test": "node --test",
+    "verify": "node scripts/verify-standalone.mjs wedding-music.mjs"
+  },
+  "dependencies": {
+    "@tonejs/midi": "2.0.28",
+    "wav-encoder": "1.3.0"
+  },
+  "peerDependencies": {
+    "js-synthesizer": "1.13.0"
+  },
+  "peerDependenciesMeta": {
+    "js-synthesizer": {
+      "optional": true
+    }
+  }
+}
