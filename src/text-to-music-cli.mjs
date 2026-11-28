@@ -9,7 +9,7 @@ import { encodeMidiV2,renderMusicV2 } from './music-function-v2.mjs';
 const {values}=parseArgs({options:{
   input:{type:'string'},analysis:{type:'string'},recordings:{type:'string'},config:{type:'string'},score:{type:'string'},out:{type:'string'},
   'transcribe-only':{type:'boolean'},'asr-provider':{type:'string'},'asr-model':{type:'string'},'asr-python':{type:'string'},'asr-normalization':{type:'string'},language:{type:'string'},
-  demo:{type:'boolean'},reader:{type:'string'},wav:{type:'boolean'},soundfont:{type:'string'},help:{type:'boolean'}
+  demo:{type:'boolean'},reader:{type:'string'},wav:{type:'boolean'},soundfont:{type:'string'},renderer:{type:'string'},'sample-bank':{type:'string'},help:{type:'boolean'}
 }});
 const transcribeOnly = values['transcribe-only'];
 const inputs = [values.input, values.analysis, values.recordings, values.demo].filter(Boolean);
@@ -26,7 +26,8 @@ if (values.help || !values.out || inputs.length !== 1 || (transcribeOnly && !val
 --reader 模块.mjs 或 --reader builtin-http 接入全文读解；后者读取 TEXT_MUSIC_CHAT_URL、
 TEXT_MUSIC_MODEL 与可选的 TEXT_MUSIC_CHAT_TOKEN。
 --score 曲谱.json 使用既有曲谱。--wav 输出立体声试听。
---soundfont 音色.sf2 使用本机另外安装的采样合成器。
+--renderer auto（默认）按配器选用内置实录或合成试听。recorded 指定实录，preview 指定合成试听。
+--sample-bank 清单.json 加载自己的逐音 WAV 录音。--soundfont 音色.sf2 通过外部采样器使用 SF2。
 识别选项  --language zh  --asr-provider 名称  --asr-model 模型  --asr-python 路径
           --asr-normalization simplified|none`);
   process.exit(values.help ? 0 : 1);
@@ -109,10 +110,18 @@ async function writeMusic(series,temp) {
     await json(dest,'song-plan.json',plan);
     if(piece){
       await json(dest,'score.json',spec);
-      await writeFile(join(dest,'music.mid'),encodeMidiV2(piece.midi));
-      if(values.wav){
-        const {wavBytes}=await renderMusicV2(piece,values.soundfont?{soundfontPath:resolve(values.soundfont)}:{});
+      if (values.wav) {
+        const {wavBytes, midiBytes, ...report} = await renderMusicV2(piece, {
+          renderer: values.renderer,
+          bankPath: values['sample-bank'] && resolve(values['sample-bank']),
+          soundfontPath: values.soundfont && resolve(values.soundfont),
+        });
+        await writeFile(join(dest,'music.mid'),midiBytes);
         await writeFile(join(dest,'music.wav'),wavBytes);
+        await json(dest,'render.json',report);
+        if (report.previewReason) console.error(report.previewReason);
+      } else {
+        await writeFile(join(dest,'music.mid'),encodeMidiV2(piece.midi));
       }
     }
     index.rounds.push({folder,selected:analysis.selection.selected,seed:analysis.selection.seed,

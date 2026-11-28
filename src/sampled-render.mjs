@@ -39,6 +39,7 @@ function mixSettings(track) {
 export async function renderSampled(midi, durationSeconds, { soundfontPath, startSeconds = 0, trackMix = {}, allowPercussion = false } = {}) {
   if (!soundfontPath) throw new Error('A sampled SoundFont file is required; no synthetic fallback');
   if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 300) throw new Error('Invalid render duration');
+  if (!Number.isFinite(startSeconds) || startSeconds < 0) throw new Error('Invalid render start');
   await JSSynth.waitForReady();
   const bytes = await readFile(soundfontPath);
   const synth = new JSSynth.Synthesizer();
@@ -62,15 +63,9 @@ export async function renderSampled(midi, durationSeconds, { soundfontPath, star
       }
       const reverbSend = mix.reverbSend ?? (track.instrument.number === 0 ? 24 : 36);
       if (!Number.isInteger(reverbSend) || reverbSend < 0 || reverbSend > 127) throw new Error('Invalid reverb send');
-      synth.midiProgramSelect(track.channel, bank, presetBank, track.instrument.number);
-      synth.midiControl(track.channel, 7, mix.volume);
-      synth.midiControl(track.channel, 10, mix.pan);
-      synth.midiControl(track.channel, 11, 112);
-      synth.midiControl(track.channel, 91, reverbSend);
       const preset = synth.getSFontObject(bank)?.getPreset(presetBank, track.instrument.number);
       if (!preset) throw new Error(`Missing sampled preset: ${track.instrument.number}`);
-      instrumentReport.push({ track: track.name, channel: track.channel, program: track.instrument.number,
-        presetName: preset.name, notes: track.notes.length, ...mix });
+      synth.midiProgramSelect(track.channel, bank, preset.bankNum, preset.num);
       let initialBend;
       for (const bend of track.pitchBends ?? []) {
         if (!Number.isFinite(bend.value) || Math.abs(bend.value) > 1) throw new Error('Invalid normalized MIDI pitch bend');
@@ -81,17 +76,25 @@ export async function renderSampled(midi, durationSeconds, { soundfontPath, star
         }
       }
       if (initialBend !== undefined) synth.midiPitchBend(track.channel, initialBend);
-      for (const controller of [11, 64]) {
-        const controls = [...(track.controlChanges[controller] ?? [])].sort((a, b) => a.time - b.time);
-        const preceding = controls.filter(control => control.time < startSeconds).at(-1);
-        if (preceding) synth.midiControl(track.channel, controller, Math.round(preceding.value * 127));
+      const initialControls = new Map([[7, mix.volume], [10, mix.pan], [11, 112], [64, 0], [91, reverbSend]]);
+      for (const controller of initialControls.keys()) {
+        const controls = [...(track.controlChanges?.[controller] ?? [])].sort((a, b) => a.time - b.time);
         for (const control of controls) {
-          if (!Number.isFinite(control.value) || control.value < 0 || control.value > 1) throw new Error('Invalid MIDI control value');
+          if (!Number.isFinite(control.time) || !Number.isFinite(control.value) || control.value < 0 || control.value > 1)
+            throw new Error('Invalid MIDI control event');
+          const value = Math.round(control.value * 127);
+          if (control.time <= startSeconds) {
+            initialControls.set(controller, value);
+            continue;
+          }
           const frame = Math.round((control.time - startSeconds) * SAMPLE_RATE);
-          if (frame < 0 || frame >= durationSeconds * SAMPLE_RATE) continue;
-          events.push({ frame, controller, value: Math.round(control.value * 127), channel: track.channel });
+          if (frame < durationSeconds * SAMPLE_RATE) events.push({ frame, controller, value, channel: track.channel });
         }
+        synth.midiControl(track.channel, controller, initialControls.get(controller));
       }
+      instrumentReport.push({ track: track.name, channel: track.channel, bank: preset.bankNum, program: preset.num,
+        presetName: preset.name, notes: track.notes.length, volume: initialControls.get(7),
+        pan: initialControls.get(10), reverbSend: initialControls.get(91) });
       for (const n of track.notes) {
         const start = Math.max(0, Math.round((n.time - startSeconds) * SAMPLE_RATE));
         const end = Math.round((n.time + n.duration - startSeconds) * SAMPLE_RATE);
@@ -123,7 +126,7 @@ export async function renderSampled(midi, durationSeconds, { soundfontPath, star
     for (const channel of channelsOut) {
       for (let i = 0; i < fadeFrames; i++) channel[frames - 1 - i] *= i / fadeFrames;
     }
-    return { channels: channelsOut, sampleRate: SAMPLE_RATE, settings, instruments: instrumentReport,
+    return { renderer: 'fluidsynth-sf2', channels: channelsOut, sampleRate: SAMPLE_RATE, settings, instruments: instrumentReport,
       soundfontSha256: createHash('sha256').update(bytes).digest('hex') };
   } finally { synth.close(); }
 }

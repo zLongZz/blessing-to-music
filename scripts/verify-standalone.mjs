@@ -16,6 +16,30 @@ const bin = join(scratch, 'empty-bin');
 const result = join(cwd, 'output');
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
 
+async function checkWave(folder, seconds, bitDepth) {
+  const wave = await readFile(join(folder, 'music.wav'));
+  assert.equal(wave.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wave.toString('ascii', 8, 12), 'WAVE');
+  let data;
+  let sampleRate;
+  for (let offset = 12; offset + 8 <= wave.length;) {
+    const chunk = wave.toString('ascii', offset, offset + 4);
+    const length = wave.readUInt32LE(offset + 4);
+    assert.ok(offset + 8 + length <= wave.length, 'truncated WAV chunk');
+    if (chunk === 'fmt ') {
+      assert.equal(wave.readUInt16LE(offset + 8), 1, 'expected integer PCM');
+      assert.equal(wave.readUInt16LE(offset + 10), 2, 'expected stereo WAV');
+      sampleRate = wave.readUInt32LE(offset + 12);
+      assert.equal(wave.readUInt16LE(offset + 22), bitDepth);
+    }
+    if (chunk === 'data') data = wave.subarray(offset + 8, offset + 8 + length);
+    offset += 8 + length + (length % 2);
+  }
+  assert.ok(data?.some(value => value !== 0), 'silent WAV');
+  assert.equal(data.length, Math.round(sampleRate * seconds) * 2 * (bitDepth / 8));
+  return sampleRate;
+}
+
 try {
   await Promise.all([home, temp, cwd, bin].map(path => mkdir(path)));
   await copyFile(source, program);
@@ -67,23 +91,38 @@ try {
   const midi = await readFile(join(result, 'music.mid'));
   assert.equal(midi.toString('ascii', 0, 4), 'MThd');
   assert.ok(midi.indexOf('MTrk') >= 14);
-  const wave = await readFile(join(result, 'music.wav'));
-  assert.equal(wave.toString('ascii', 0, 4), 'RIFF');
-  assert.equal(wave.toString('ascii', 8, 12), 'WAVE');
-  let data;
-  let bytesPerSecond;
-  for (let offset = 12; offset + 8 <= wave.length;) {
-    const chunk = wave.toString('ascii', offset, offset + 4);
-    const length = wave.readUInt32LE(offset + 4);
-    assert.ok(offset + 8 + length <= wave.length, 'truncated WAV chunk');
-    if (chunk === 'fmt ') bytesPerSecond = wave.readUInt32LE(offset + 16);
-    if (chunk === 'data') data = wave.subarray(offset + 8, offset + 8 + length);
-    offset += 8 + length + (length % 2);
-  }
-  assert.ok(data?.some(value => value !== 0), 'silent WAV');
-  assert.ok(Math.abs(data.length / bytesPerSecond - plan.timing.actualSeconds) < 0.1);
-  await cli('--analysis', 'output/analysis.json', '--config', 'config.json', '--out', 'replay');
-  assert.deepEqual(await readFile(join(cwd, 'replay', 'music.mid')), midi);
+  const report = await readJson(join(result, 'render.json'));
+  assert.equal(report.renderer, 'recorded-samples');
+  assert.equal(report.bitDepth, 24);
+  assert.equal(report.channels, 2);
+  assert.equal(report.sampleRate, 48000);
+  assert.equal(await checkWave(result, plan.timing.actualSeconds, 24), report.sampleRate);
+  assert.deepEqual(report.instruments.map(track => track.program).sort((a, b) => a - b), [0, 42]);
+  assert.ok(report.instruments.every(track => Number.isInteger(track.noteCount) && track.noteCount > 0));
+
+  await cli('--analysis', 'output/analysis.json', '--config', 'config.json', '--out', 'replay', '--wav', '--renderer', 'preview');
+  const replay = join(cwd, 'replay');
+  assert.equal((await readJson(join(replay, 'render.json'))).renderer, 'procedural-preview');
+  await checkWave(replay, plan.timing.actualSeconds, 16);
+  assert.deepEqual(await readFile(join(replay, 'music.mid')), midi);
+  assert.deepEqual(await readJson(join(replay, 'score.json')), await readJson(join(result, 'score.json')));
+
+  // A request for recordings must identify an unsupported voice rather than silently synthesize it.
+  const unsupported = structuredClone(config);
+  unsupported.arrangement.tracks = {lead: [127, 98, 55, 20], companion: [42, 91, 73, 22]};
+  await writeFile(join(cwd, 'unsupported.json'), JSON.stringify(unsupported));
+  await assert.rejects(cli('--analysis', 'output/analysis.json', '--config', 'unsupported.json',
+    '--out', 'unsupported', '--wav', '--renderer', 'recorded'), error => {
+    assert.equal(error.code, 1);
+    assert.match(error.stderr, /实录|采样|音色|sample|recorded/i);
+    return true;
+  });
+
+  const fallback = await cli('--analysis', 'output/analysis.json', '--config', 'unsupported.json',
+    '--out', 'fallback', '--wav');
+  const fallbackReport = await readJson(join(cwd, 'fallback', 'render.json'));
+  assert.equal(fallbackReport.renderer, 'procedural-preview');
+  assert.ok(fallbackReport.previewReason && fallback.stderr.includes(fallbackReport.previewReason));
 
   // An incomplete recording batch must leave its editable text for recovery.
   const manifest = [{id: 'recording-one', path: 'absent.wav'}];
@@ -98,7 +137,7 @@ try {
   const recovered = await readJson(join(cwd, 'recovered', 'analysis.json'));
   assert.equal(recovered.items[0].text, transcripts.texts[0].text);
   assert.deepEqual(await readdir(temp), [], 'temporary runtime files remain after CLI exit');
-  console.log('Verified standalone demo, text, evidence, performance cue, MIDI, WAV, replay and recording recovery.');
+  console.log('Verified offline standalone composition, recorded and preview WAVs, score replay and transcript recovery.');
 } finally {
   await rm(scratch, {recursive: true, force: true});
 }

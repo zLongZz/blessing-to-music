@@ -2,7 +2,7 @@
 
 把亲友在婚礼上说的话编成一首器乐曲。你可以从几段录音开始，也可以直接用写好的祝福。做好后，打开 WAV 就能听。想换乐器或改几个音，可以用编曲软件打开 MIDI。
 
-可以先听听《一盏纸灯》。这首一分钟的小样用了三段虚构的祝福，其中一位说：“起初我有点紧张。后来我渐渐放松下来。”留意 **0:12.5 到 0:17.5** 的钢琴，同一句里，前几个音之间留着空隙，后几个音慢慢连了起来。[试听《一盏纸灯》](examples/demo.mp3) · [读三段原话](examples/blessings.jsonl)
+可以先听听《一盏纸灯》。这首一分钟的小样用钢琴和大提琴的实录音色演奏，取材于三段虚构的祝福，其中一位说：“起初我有点紧张。后来我渐渐放松下来。”留意 **0:12.5 到 0:17.5** 的钢琴，同一句里，前几个音之间留着空隙，后几个音慢慢连了起来。[试听《一盏纸灯》](examples/demo.mp3) · [同一乐句，先听旧合成音色，再听实录](examples/timbre-comparison.mp3) · [读三段原话](examples/blessings.jsonl)
 
 ## 第一次在自己的电脑上使用
 
@@ -14,7 +14,7 @@
 
 ## 一分钟试听
 
-运行下面这行命令，就能在自己的电脑上生成《一盏纸灯》。示例和试听用的音色都装在 `wedding-music.mjs` 里，装好 Node.js 后可以离线运行。
+运行下面这行命令，就能在自己的电脑上生成《一盏纸灯》。示例、钢琴和大提琴等乐器的录音都装在 `wedding-music.mjs` 里，装好 Node.js 后可以离线运行。
 
 ```sh
 node wedding-music.mjs --demo --out demo-output --wav
@@ -133,7 +133,17 @@ node wedding-music.mjs --input examples/blessings.jsonl --config examples/config
 
 ### 换用采样音色
 
-平时试听用的是程序自带的合成音色。想换成自己的乐器音色，可以在编曲软件里打开 `music.mid`，也可以用兼容 General MIDI 的 SF2 音色库直接生成 WAV。在项目文件夹里运行下面两行，把 `./my-bank.sf2` 换成自己的音色库路径。
+程序自带钢琴、大提琴、小提琴和小号四件乐器，共 100 段逐音录音。默认的婚礼编曲用钢琴和大提琴。钢琴按触键力度选音，弦乐按音长挑长弓或短弓。有多次录音的短音会轮换演奏，最后把各件乐器放进同一个房间的混响里。曲谱上的起拍、音高和情绪转折都保留下来。成品 WAV 是 48 kHz、24 位立体声。打开结果里的 `render.json`，可以看到每个声部实际用了哪些录音。[乐器与录音来源](samples/SOURCES.md)
+
+照常加 `--wav` 就能用这套音色。自己换配器时，如果内置录音缺少某件乐器，程序会提示并用合成音色预览整首。想确保成品里的每个声部都用实录，运行下面这条命令；缺哪件乐器，终端会告诉你。
+
+```sh
+node wedding-music.mjs --input guests.jsonl --wav --renderer recorded --out recorded-song
+```
+
+手里有自己的逐音录音，可以照 [bank.json](samples/bank.json) 填乐器、原音高、力度和文件名，加上 `--sample-bank 路径/bank.json`。清单按整首曲子的配器准备，音频用单声道或立体声的 16 位 PCM WAV。想听旧版的合成音色，加 `--renderer preview`。
+
+有整套 SF2 音色库时，也可以用它演奏更多乐器。在项目文件夹里运行下面两行，把 `./my-bank.sf2` 换成自己的 General MIDI 音色库路径。
 
 ```sh
 npm install --no-save js-synthesizer@1.13.0
@@ -181,4 +191,4 @@ node scripts/build-standalone.mjs
 
 ## 许可
 
-原创代码和虚构示例采用 MIT 许可。内嵌依赖的许可见第三方声明。另行使用的音色库、采样渲染器和语音模型，各自按原许可使用。[MIT 许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+原创代码和虚构示例采用 MIT 许可。随程序分发的乐器录音按各自的许可使用，出处和署名见[录音来源](samples/SOURCES.md)。内嵌依赖的许可见第三方声明。另行使用的音色库、采样渲染器和语音模型，各自按原许可使用。[MIT 许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)

@@ -1,0 +1,781 @@
+{
+  "format": "recorded-instruments-v1",
+  "instruments": [
+    {
+      "program": 0,
+      "name": "三角钢琴",
+      "kind": "piano",
+      "samples": [
+        {
+          "file": "piano/piano-36-sustain-57-1.wav",
+          "root": 36,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-36-sustain-103-1.wav",
+          "root": 36,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-45-sustain-57-1.wav",
+          "root": 45,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-45-sustain-103-1.wav",
+          "root": 45,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-54-sustain-57-1.wav",
+          "root": 54,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-54-sustain-103-1.wav",
+          "root": 54,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-60-sustain-57-1.wav",
+          "root": 60,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-60-sustain-103-1.wav",
+          "root": 60,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-66-sustain-57-1.wav",
+          "root": 66,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-66-sustain-103-1.wav",
+          "root": 66,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-72-sustain-57-1.wav",
+          "root": 72,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-72-sustain-103-1.wav",
+          "root": 72,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-81-sustain-57-1.wav",
+          "root": 81,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-81-sustain-103-1.wav",
+          "root": 81,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-90-sustain-57-1.wav",
+          "root": 90,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "piano/piano-90-sustain-103-1.wav",
+          "root": 90,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1
+        }
+      ]
+    },
+    {
+      "program": 40,
+      "name": "小提琴",
+      "kind": "bowed",
+      "samples": [
+        {
+          "file": "violin/violin-55-short-57-1.wav",
+          "root": 55,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-55-short-57-2.wav",
+          "root": 55,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-55-short-103-1.wav",
+          "root": 55,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-55-short-103-2.wav",
+          "root": 55,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-55-sustain-57-1.wav",
+          "root": 55,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 33418
+        },
+        {
+          "file": "violin/violin-55-sustain-103-1.wav",
+          "root": 55,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 36109
+        },
+        {
+          "file": "violin/violin-62-short-57-1.wav",
+          "root": 62,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-62-short-57-2.wav",
+          "root": 62,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-62-short-103-1.wav",
+          "root": 62,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-62-short-103-2.wav",
+          "root": 62,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-62-sustain-57-1.wav",
+          "root": 62,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 35720
+        },
+        {
+          "file": "violin/violin-62-sustain-103-1.wav",
+          "root": 62,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 33455
+        },
+        {
+          "file": "violin/violin-69-short-57-1.wav",
+          "root": 69,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-69-short-57-2.wav",
+          "root": 69,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-69-short-103-1.wav",
+          "root": 69,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-69-short-103-2.wav",
+          "root": 69,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-69-sustain-57-1.wav",
+          "root": 69,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 33671
+        },
+        {
+          "file": "violin/violin-69-sustain-103-1.wav",
+          "root": 69,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 34924
+        },
+        {
+          "file": "violin/violin-76-short-57-1.wav",
+          "root": 76,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-76-short-57-2.wav",
+          "root": 76,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-76-short-103-1.wav",
+          "root": 76,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-76-short-103-2.wav",
+          "root": 76,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-76-sustain-57-1.wav",
+          "root": 76,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 36436
+        },
+        {
+          "file": "violin/violin-76-sustain-103-1.wav",
+          "root": 76,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 35545
+        },
+        {
+          "file": "violin/violin-83-short-57-1.wav",
+          "root": 83,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-83-short-57-2.wav",
+          "root": 83,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-83-short-103-1.wav",
+          "root": 83,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "violin/violin-83-short-103-2.wav",
+          "root": 83,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "violin/violin-83-sustain-57-1.wav",
+          "root": 83,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 34468
+        },
+        {
+          "file": "violin/violin-83-sustain-103-1.wav",
+          "root": 83,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 35204
+        }
+      ]
+    },
+    {
+      "program": 42,
+      "name": "大提琴",
+      "kind": "bowed",
+      "samples": [
+        {
+          "file": "cello/cello-36-short-57-1.wav",
+          "root": 36,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-36-short-57-2.wav",
+          "root": 36,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-36-short-103-1.wav",
+          "root": 36,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-36-short-103-2.wav",
+          "root": 36,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-36-sustain-80-1.wav",
+          "root": 36,
+          "articulation": "sustain",
+          "velocity": 80,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 36154
+        },
+        {
+          "file": "cello/cello-43-short-57-1.wav",
+          "root": 43,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-43-short-57-2.wav",
+          "root": 43,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-43-short-103-1.wav",
+          "root": 43,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-43-short-103-2.wav",
+          "root": 43,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-43-sustain-80-1.wav",
+          "root": 43,
+          "articulation": "sustain",
+          "velocity": 80,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 35441
+        },
+        {
+          "file": "cello/cello-50-short-57-1.wav",
+          "root": 50,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-50-short-57-2.wav",
+          "root": 50,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-50-short-103-1.wav",
+          "root": 50,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-50-short-103-2.wav",
+          "root": 50,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-50-sustain-80-1.wav",
+          "root": 50,
+          "articulation": "sustain",
+          "velocity": 80,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 36029
+        },
+        {
+          "file": "cello/cello-57-short-57-1.wav",
+          "root": 57,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-57-short-57-2.wav",
+          "root": 57,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-57-short-103-1.wav",
+          "root": 57,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-57-short-103-2.wav",
+          "root": 57,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-57-sustain-80-1.wav",
+          "root": 57,
+          "articulation": "sustain",
+          "velocity": 80,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 35350
+        },
+        {
+          "file": "cello/cello-64-short-57-1.wav",
+          "root": 64,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-64-short-57-2.wav",
+          "root": 64,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-64-short-103-1.wav",
+          "root": 64,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-64-short-103-2.wav",
+          "root": 64,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-64-sustain-80-1.wav",
+          "root": 64,
+          "articulation": "sustain",
+          "velocity": 80,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 34909
+        },
+        {
+          "file": "cello/cello-71-short-57-1.wav",
+          "root": 71,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-71-short-57-2.wav",
+          "root": 71,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-71-short-103-1.wav",
+          "root": 71,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "cello/cello-71-short-103-2.wav",
+          "root": 71,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "cello/cello-72-sustain-80-1.wav",
+          "root": 72,
+          "articulation": "sustain",
+          "velocity": 80,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 35140
+        }
+      ]
+    },
+    {
+      "program": 56,
+      "name": "小号",
+      "kind": "wind",
+      "samples": [
+        {
+          "file": "trumpet/trumpet-60-short-57-1.wav",
+          "root": 60,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "trumpet/trumpet-60-short-57-2.wav",
+          "root": 60,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "trumpet/trumpet-60-short-103-1.wav",
+          "root": 60,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "trumpet/trumpet-60-short-103-2.wav",
+          "root": 60,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "trumpet/trumpet-60-sustain-57-1.wav",
+          "root": 60,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 33552
+        },
+        {
+          "file": "trumpet/trumpet-60-sustain-103-1.wav",
+          "root": 60,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 33875
+        },
+        {
+          "file": "trumpet/trumpet-67-short-57-1.wav",
+          "root": 67,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "trumpet/trumpet-67-short-57-2.wav",
+          "root": 67,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "trumpet/trumpet-67-short-103-1.wav",
+          "root": 67,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "trumpet/trumpet-67-short-103-2.wav",
+          "root": 67,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "trumpet/trumpet-67-sustain-57-1.wav",
+          "root": 67,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 35102
+        },
+        {
+          "file": "trumpet/trumpet-67-sustain-103-1.wav",
+          "root": 67,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 33489
+        },
+        {
+          "file": "trumpet/trumpet-74-short-57-1.wav",
+          "root": 74,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "trumpet/trumpet-74-short-57-2.wav",
+          "root": 74,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "trumpet/trumpet-74-short-103-1.wav",
+          "root": 74,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "trumpet/trumpet-74-short-103-2.wav",
+          "root": 74,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "trumpet/trumpet-74-sustain-57-1.wav",
+          "root": 74,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 36523
+        },
+        {
+          "file": "trumpet/trumpet-74-sustain-103-1.wav",
+          "root": 74,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 37141
+        },
+        {
+          "file": "trumpet/trumpet-81-short-57-1.wav",
+          "root": 81,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 1
+        },
+        {
+          "file": "trumpet/trumpet-81-short-57-2.wav",
+          "root": 81,
+          "articulation": "short",
+          "velocity": 57,
+          "take": 2
+        },
+        {
+          "file": "trumpet/trumpet-81-short-103-1.wav",
+          "root": 81,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 1
+        },
+        {
+          "file": "trumpet/trumpet-81-short-103-2.wav",
+          "root": 81,
+          "articulation": "short",
+          "velocity": 103,
+          "take": 2
+        },
+        {
+          "file": "trumpet/trumpet-81-sustain-57-1.wav",
+          "root": 81,
+          "articulation": "sustain",
+          "velocity": 57,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 36490
+        },
+        {
+          "file": "trumpet/trumpet-81-sustain-103-1.wav",
+          "root": 81,
+          "articulation": "sustain",
+          "velocity": 103,
+          "take": 1,
+          "loopStart": 15600,
+          "loopEnd": 33766
+        }
+      ]
+    }
+  ]
+}

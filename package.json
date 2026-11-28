@@ -1,6 +1,6 @@
 {
   "name": "blessing-to-music",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Turn spoken or written blessings into traceable, editable instrumental music.",
   "type": "module",

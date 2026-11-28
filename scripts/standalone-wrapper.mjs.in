@@ -48,7 +48,8 @@ async function runCli(args) {
   checkRuntime();
   if (args.length === 1 && args[0] === '--version') return console.log(version);
   if (args.length === 1 && args[0] === '--licenses') {
-    for (const [file, bytes] of files().filter(([name]) => name === 'LICENSE' || name.startsWith('licenses/')))
+    for (const [file, bytes] of files().filter(([name]) => name === 'LICENSE' || name.startsWith('licenses/') ||
+      (name.startsWith('samples/') && (name.endsWith('.md') || name.endsWith('.txt')))))
       console.log(file + '\n' + Buffer.from(bytes, 'base64').toString('utf8'));
     return;
   }

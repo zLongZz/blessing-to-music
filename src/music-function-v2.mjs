@@ -27,7 +27,7 @@
  * n(轨,键,拍,时长,力度)、line(轨,拍,谱字串,{unit,oct,shift,vol,gate})、
  * block(轨,拍,时长,键数组,力度,展开间隔)、drum(拍,鼓键,力度,时长)、
  * cc(轨,拍,0–127的值,控制器号=11)、bend(轨,拍,归一化值)。
- * 编谱保留 MIDI 控制，项目采样器实时处理表情、踏板和弯音，并使用各轨静态混音。
+ * 编谱保留 MIDI 控制，实录和 SF2 渲染都读取轨道的力度、声像、表情、踏板、混响发送及弯音。
  *
  * 从项目根目录调用的最小示例：两声部每四小节重述一次，共 176 秒加 4 秒余响。
  *
@@ -254,17 +254,37 @@ export function encodeMidiV2(midi) {
   return Buffer.from(copy.toArray());
 }
 
-// An explicit SoundFont selects the optional sampled renderer.
-export async function renderMusicV2(piece, {soundfontPath} = {}) {
-  if (!soundfontPath) {
-    const {renderPortableWav} = await import('./portable-wave.mjs');
-    const compiled = fromComposer(piece);
-    return {...renderPortableWav(compiled), midiBytes: encodeMidiV2(compiled.midi)};
+/** Render the score with the bundled recordings, a local bank, or the lightweight preview. */
+export async function renderMusicV2(piece, {renderer = 'auto', bankPath, soundfontPath} = {}) {
+  if (!['auto', 'recorded', 'preview', 'soundfont'].includes(renderer))
+    throw new Error('音源选项为 auto、recorded、preview 或 soundfont');
+  if (bankPath && (soundfontPath || !['auto', 'recorded'].includes(renderer)))
+    throw new Error('实录采样清单请配合 auto 或 recorded 使用；每次只选一种音源');
+  if (soundfontPath && !['auto', 'soundfont'].includes(renderer))
+    throw new Error('SF2 音色库请配合 auto 或 soundfont 使用');
+  const compiled = fromComposer(piece);
+  const {midi, duration, trackMix} = compiled;
+  const midiBytes = encodeMidiV2(midi);
+
+  if (soundfontPath || renderer === 'soundfont') {
+    if (!soundfontPath) throw new Error('请用 --soundfont 指定 SF2 音色库');
+    const {renderSampled, masterSampled, encodeSampled} = await import('./sampled-render.mjs');
+    const rendered = await renderSampled(midi, duration, {soundfontPath, trackMix, allowPercussion:true});
+    const master = masterSampled(rendered.channels);
+    return {midiBytes, wavBytes:await encodeSampled(master.channels), duration, renderer:rendered.renderer,
+      soundfontSha256:rendered.soundfontSha256, instruments:rendered.instruments,
+      sampleRate:rendered.sampleRate, channels:2, bitDepth:24};
   }
-  const { renderSampled, masterSampled, encodeSampled } = await import('./sampled-render.mjs');
-  const { midi, duration, trackMix } = fromComposer(piece);
-  const rendered = await renderSampled(midi, duration, { soundfontPath, trackMix, allowPercussion: true });
-  const master = masterSampled(rendered.channels);
-  return { midiBytes: encodeMidiV2(midi), wavBytes: await encodeSampled(master.channels),
-    duration, soundfontSha256: rendered.soundfontSha256 };
+
+  let previewReason;
+  if (renderer !== 'preview') {
+    const {supportsRecorded, renderRecorded} = await import('./recorded-render.mjs');
+    if (renderer === 'recorded' || bankPath || await supportsRecorded(compiled)) {
+      const rendered = await renderRecorded(compiled, {bankPath});
+      return {...rendered, midiBytes, channels:2, bitDepth:24};
+    }
+    previewReason = '内置录音未覆盖这份配器，整首使用合成试听。可用 --soundfont 指定完整音色库。';
+  }
+  const {renderPortableWav} = await import('./portable-wave.mjs');
+  return {...renderPortableWav(compiled), midiBytes, channels:2, bitDepth:16, previewReason};
 }

@@ -1,4 +1,4 @@
-import {readFile, writeFile, rename, rm} from 'node:fs/promises';
+import {readFile, writeFile, rename, rm, readdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
@@ -12,7 +12,7 @@ const project = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const modules = [
   'arrangement', 'arrangement-baseline', 'arrangement-evidence', 'arrangement-performance',
   'arrangement-score', 'blessing-music-bridge', 'blessing-semantics', 'contextual-semantics',
-  'discover-recordings', 'music-function-v2', 'portable-wave', 'recording-to-music', 'sampled-render',
+  'discover-recordings', 'music-function-v2', 'portable-wave', 'recorded-render', 'recording-to-music', 'sampled-render',
   'semantic-evidence', 'speech-evidence', 'speech-transcriber', 'text-model-reader',
   'text-selection', 'text-to-music', 'text-to-music-cli'
 ];
@@ -23,6 +23,17 @@ const sourceFiles = [
   'examples/text-to-music/arrangement-v1.json', 'LICENSE',
   ...['tonejs-midi', 'midi-file', 'array-flatten', 'wav-encoder'].map(name => 'licenses/' + name + '.txt')
 ];
+// Use only recordings listed in the distributed instrument bank.
+const bank = JSON.parse(await readFile(join(root, 'samples/bank.json'), 'utf8'));
+const recordings = new Set(bank.instruments.flatMap(instrument => instrument.samples.map(sample => sample.file)));
+for (const file of recordings) {
+  if (!file.split('/').every(part => /^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(part)) || !file.endsWith('.wav'))
+    throw new Error('Invalid bundled sample name: ' + file);
+  sourceFiles.push('samples/' + file);
+}
+sourceFiles.push('samples/bank.json', 'samples/SOURCES.md');
+for (const name of await readdir(join(root, 'samples')))
+  if (name.endsWith('.txt')) sourceFiles.push('samples/' + name);
 const files = new Map(sourceFiles.map(file => [file, join(root, file)]));
 // @tonejs/midi ships a self-contained UMD entry. Its nested MIT notices are included above.
 for (const [pkg, expected, entries] of [

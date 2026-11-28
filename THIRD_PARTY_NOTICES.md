@@ -9,7 +9,7 @@ The root MIT license covers the original program, synthetic examples and demonst
 | [array-flatten](https://github.com/blakeembrey/array-flatten) | 3.0.0 | [MIT, Blake Embrey](licenses/array-flatten.txt) |
 | [wav-encoder](https://github.com/mohayonao/wav-encoder) | 1.3.0 | [MIT, Nao Yonamine](licenses/wav-encoder.txt) |
 
-The default WAV preview uses waveforms synthesized by the program. The demonstration is instrumental music composed from fictional written guest messages.
+The default piano and cello arrangement uses recorded instrument samples. Source credits, the original licenses and edits are documented in [samples/SOURCES.md](samples/SOURCES.md) and included in the standalone program. The demo score is composed from fictional messages. Its recorded performance and the comparison clip use the same credited recordings. The procedural preview remains available with `--renderer preview`.
 
 ## Optional resources installed by the user
 
