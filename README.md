@@ -15,7 +15,7 @@ node btm.mjs --input examples/text-to-music/station.jsonl --config examples/text
 
 ## 换成自己的祝福
 
-把祝福存成 UTF-8 文本文件，例如 `blessing.txt`，运行下面的命令即可。也可以输入多条 JSON 或 JSONL 留言、校对后的转写，或用 `--recordings` 接入已配置的本地语音识别。[录音与本地转写设置](README-wedding.md#从语音开始)
+把祝福存成 UTF-8 文本文件，例如 `blessing.txt`，运行下面的命令即可。也可以输入多条 JSON 或 JSONL 留言、校对后的转写，或用 `--recordings` 接入已配置的本地语音识别。[录音与本地转写设置](docs/wedding-guide.md#从语音开始)
 
 ```sh
 node btm.mjs --input blessing.txt --wav --out my-music
@@ -33,9 +33,21 @@ node btm.mjs --input blessing.txt --wav --out my-music
 | 编排函数 | 在时长、音域和场景约束下为候选谱打分，把选中的乐句重新分段、分配给各声部 | 候选如何选中，哪句祝福对应哪一段，总谱、组谱和分谱如何对齐 |
 | 音乐函数 | 把重新编排的谱面转成带有力度、时值和奏法的演奏事件，再用所选音源渲染 | 可编辑的 MIDI、各声部的演奏和混音，以及实录采样的使用记录 |
 
+## 项目目录
+
+| 位置 | 从这里可以找到 |
+| --- | --- |
+| [btm.mjs](btm.mjs) · [research/](research/) | 多场景命令行入口，以及语义、编排、音乐三个函数的实现 |
+| [examples/](examples/) | 按场景查找祝福原文、编曲配置和试听音频 |
+| [docs/](docs/) | 算法与变量说明、婚礼版使用手册 |
+| [samples/](samples/) | 逐音录音、音源清单与采样授权 |
+| [wedding-music.mjs](wedding-music.mjs) · [src/](src/) | v1.1 婚礼单文件程序、早期实现和新版复用的基础模块 |
+| [scripts/](scripts/) · [test/](test/) · [自动检查](.github/workflows/) | 构建旧版单文件、转写、运行测试与跨平台验证 |
+| [CHANGELOG.md](CHANGELOG.md) · [licenses/](licenses/) | 版本变更与随附依赖的许可文本 |
+
 ## 婚礼范例与研究用途
 
-《把下一拍留给你》是项目起点的一首婚礼作品。婚礼配置可调用其中的九音主题，针对新的祝福重新编曲。仓库还保留了《一盏纸灯》的试听和 v1.1 单文件程序，方便复现早期婚礼编曲。[婚礼配置](examples/text-to-music/research-wedding.json) · [试听《一盏纸灯》](examples/demo.mp3) · [旧版使用说明](README-wedding.md)
+《把下一拍留给你》是项目起点的一首婚礼作品。婚礼配置可调用其中的九音主题，针对新的祝福重新编曲。仓库还保留了《一盏纸灯》的试听和 v1.1 单文件程序，方便复现早期婚礼编曲。[婚礼配置](examples/text-to-music/research-wedding.json) · [试听《一盏纸灯》](examples/audio/demo.mp3) · [旧版使用说明](docs/wedding-guide.md)
 
 公开的婚礼祝福范例采用为预实验编写的模拟留言。这让研究者可以先检查两件事：语义函数怎样解析同一句祝福，编排与音乐函数怎样把这次读解变成可听的差异。后续可固定文本、音源和时长，每次只改变场景、创作目的或曲式，比较乐谱和听感。跨场景表达效果与听众感受仍待独立实验评估。[算法、变量与实验说明](docs/research-pipeline.md) · [版本更新记录](CHANGELOG.md)
 

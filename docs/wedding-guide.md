@@ -2,7 +2,7 @@
 
 把亲友在婚礼上说的话编成一首器乐曲。你可以从几段录音开始，也可以直接用写好的祝福。做好后，打开 WAV 就能听。想换乐器或改几个音，可以用编曲软件打开 MIDI。
 
-可以先听听《一盏纸灯》。这首一分钟的小样用钢琴和大提琴的实录音色演奏，取材于三段虚构的祝福，其中一位说：“起初我有点紧张。后来我渐渐放松下来。”留意 **0:12.5 到 0:17.5** 的钢琴，同一句里，前几个音之间留着空隙，后几个音慢慢连了起来。[试听《一盏纸灯》](examples/demo.mp3) · [同一乐句，先听旧合成音色，再听实录](examples/timbre-comparison.mp3) · [读三段原话](examples/blessings.jsonl)
+可以先听听《一盏纸灯》。这首一分钟的小样用钢琴和大提琴的实录音色演奏，取材于三段虚构的祝福，其中一位说：“起初我有点紧张。后来我渐渐放松下来。”留意 **0:12.5 到 0:17.5** 的钢琴，同一句里，前几个音之间留着空隙，后几个音慢慢连了起来。[试听《一盏纸灯》](../examples/audio/demo.mp3) · [同一乐句，先听旧合成音色，再听实录](../examples/audio/timbre-comparison.mp3) · [读三段原话](../examples/blessings.jsonl)
 
 ## 第一次在自己的电脑上使用
 
@@ -109,7 +109,7 @@ node wedding-music.mjs --input guests.jsonl --out guest-song --wav
 | 某条祝福为什么被选中或略过 | `analysis.json`。在 `items` 找宾客编号，看原话和选材理由。 |
 | 每件乐器具体弹哪些音 | `score.json` 是可编辑的曲谱。`music.mid` 可以导入编曲软件，逐轨听和改。 |
 
-项目附有 90 段虚构的婚礼祝福，每一段都配了解读。[读祝福](examples/blessing-corpus-v1.jsonl) · [看解读](examples/blessing-readings-v1.json)
+项目附有 90 段虚构的婚礼祝福，每一段都配了解读。[读祝福](../examples/blessing-corpus-v1.jsonl) · [看解读](../examples/blessing-readings-v1.json)
 
 换成你自己的留言，程序能认出“我还记得”“谢谢”“下回一起”这样的说法。只有老朋友才懂的玩笑，程序有时会错过。如果运行结束却没有生成曲子，先看 `song-plan.json` 里的 `arrangement.materialDecisions`。当整批留言都没选出适合谱曲的句子时，那里会写下原因。
 
@@ -117,7 +117,7 @@ node wedding-music.mjs --input guests.jsonl --out guest-song --wav
 
 ## 调整时长、选材和音色
 
-可以从《一盏纸灯》的[配置文件](examples/config.json)改起。里面的 `scene` 填场景（如“婚礼”），`purpose` 填用途（如“祝福”）。保存后，用下面这行命令重新编曲。
+可以从《一盏纸灯》的[配置文件](../examples/config.json)改起。里面的 `scene` 填场景（如“婚礼”），`purpose` 填用途（如“祝福”）。保存后，用下面这行命令重新编曲。
 
 ```sh
 node wedding-music.mjs --input examples/blessings.jsonl --config examples/config.json --out paper-lantern --wav
@@ -133,7 +133,7 @@ node wedding-music.mjs --input examples/blessings.jsonl --config examples/config
 
 ### 换用采样音色
 
-程序自带钢琴、大提琴、小提琴和小号四件乐器，共 100 段逐音录音。默认的婚礼编曲用钢琴和大提琴。钢琴按触键力度选音，弦乐按音长挑长弓或短弓。有多次录音的短音会轮换演奏，最后把各件乐器放进同一个房间的混响里。曲谱上的起拍、音高和情绪转折都保留下来。成品 WAV 是 48 kHz、24 位立体声。打开结果里的 `render.json`，可以看到每个声部实际用了哪些录音。[乐器与录音来源](samples/SOURCES.md)
+程序自带钢琴、大提琴、小提琴和小号四件乐器，共 100 段逐音录音。默认的婚礼编曲用钢琴和大提琴。钢琴按触键力度选音，弦乐按音长挑长弓或短弓。有多次录音的短音会轮换演奏，最后把各件乐器放进同一个房间的混响里。曲谱上的起拍、音高和情绪转折都保留下来。成品 WAV 是 48 kHz、24 位立体声。打开结果里的 `render.json`，可以看到每个声部实际用了哪些录音。[乐器与录音来源](../samples/SOURCES.md)
 
 照常加 `--wav` 就能用这套音色。自己换配器时，如果内置录音缺少某件乐器，程序会提示并用合成音色预览整首。想确保成品里的每个声部都用实录，运行下面这条命令；缺哪件乐器，终端会告诉你。
 
@@ -141,7 +141,7 @@ node wedding-music.mjs --input examples/blessings.jsonl --config examples/config
 node wedding-music.mjs --input guests.jsonl --wav --renderer recorded --out recorded-song
 ```
 
-手里有自己的逐音录音，可以照 [bank.json](samples/bank.json) 填乐器、原音高、力度和文件名，加上 `--sample-bank 路径/bank.json`。清单按整首曲子的配器准备，音频用单声道或立体声的 16 位 PCM WAV。想听旧版的合成音色，加 `--renderer preview`。
+手里有自己的逐音录音，可以照 [bank.json](../samples/bank.json) 填乐器、原音高、力度和文件名，加上 `--sample-bank 路径/bank.json`。清单按整首曲子的配器准备，音频用单声道或立体声的 16 位 PCM WAV。想听旧版的合成音色，加 `--renderer preview`。
 
 有整套 SF2 音色库时，也可以用它演奏更多乐器。在项目文件夹里运行下面两行，把 `./my-bank.sf2` 换成自己的 General MIDI 音色库路径。
 
@@ -191,4 +191,4 @@ node scripts/build-standalone.mjs
 
 ## 许可
 
-原创代码和虚构示例采用 MIT 许可。随程序分发的乐器录音按各自的许可使用，出处和署名见[录音来源](samples/SOURCES.md)。内嵌依赖的许可见第三方声明。另行使用的音色库、采样渲染器和语音模型，各自按原许可使用。[MIT 许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+原创代码和虚构示例采用 MIT 许可。随程序分发的乐器录音按各自的许可使用，出处和署名见[录音来源](../samples/SOURCES.md)。内嵌依赖的许可见第三方声明。另行使用的音色库、采样渲染器和语音模型，各自按原许可使用。[MIT 许可](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.md)
