@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "description": "人工编写的15条短句，仅验证工程链路；不是15条五分钟录音或其完整转写。",
+  "guests": [
+    { "id": "guest-01", "transcript": "愿你们一直陪伴彼此，互相照顾，相守到老。" },
+    { "id": "guest-02", "transcript": "感谢你们让我见证这一天，谢谢相遇，也要珍惜彼此。" },
+    { "id": "guest-03", "transcript": "希望你们每天开心，有很多快乐，家里充满欢笑。" },
+    { "id": "guest-04", "transcript": "未来一起去旅行，为梦想出发。" },
+    { "id": "guest-05", "transcript": "日子平常也要相伴，遇到困难互相支持。" },
+    { "id": "guest-06", "transcript": "谢谢这份邀请，感谢多年友情，珍惜今天。" },
+    { "id": "guest-07", "transcript": "愿幸福和快乐留在每一天，常常开心。" },
+    { "id": "guest-08", "transcript": "愿明天更好，未来继续实现梦想。" },
+    { "id": "guest-09", "transcript": "一起吃饭，一起散步，陪伴和照顾都在小事里。" },
+    { "id": "guest-10", "transcript": "感恩相遇，感谢朋友，也谢谢家人。" },
+    { "id": "guest-11", "transcript": "希望总有笑声，保持快乐，生活幸福。" },
+    { "id": "guest-12", "transcript": "往后一起旅行，带着梦想走向未来。" },
+    { "id": "guest-13", "transcript": "互相支持，相伴左右，愿陪伴长久。" },
+    { "id": "guest-14", "transcript": "珍惜这份友情，感谢这场相聚，也祝你们幸福。" },
+    { "id": "guest-15", "transcript": "未来很长，愿你们一起出发，带着快乐走向明天。" }
+  ]
+}

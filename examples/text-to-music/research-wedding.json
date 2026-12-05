@@ -1,0 +1,17 @@
+{
+  "scene": {"id":"wedding","name":"婚礼","audience":"宾客","focus":["祝愿","相聚","回忆"]},
+  "purpose": {"name":"祝福","focus":["祝福","相聚"]},
+  "selection": {"mode":"all"},
+  "arrangement": {
+    "title":"相聚 · 婚礼范例",
+    "research":{
+      "duration":{"seconds":60,"tolerance":0.001,"policy":"strict"},
+      "tempo":{"min":72,"max":132,"preferred":96},
+      "tailSeconds":1,
+      "form":"sections",
+      "instrumentCount":4,
+      "tonality":[{"key":62,"mode":"major"},{"key":65,"mode":"major"},{"key":62,"mode":"major"}],
+      "harmony":[["1","3","5"],["4","6","1"],["5","7","2"],["1","3","5"]]
+    }
+  }
+}

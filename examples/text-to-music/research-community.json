@@ -1,0 +1,16 @@
+{
+  "scene": {"id":"community","name":"社区阅览室交接会","audience":"志愿者与读者","focus":["交接","邀请"]},
+  "purpose": {"name":"邀请大家再来","focus":["发出邀请","邀约"]},
+  "selection": {"mode":"all"},
+  "arrangement": {
+    "title":"下次一起回来 · 交接会范例",
+    "research":{
+      "duration":{"seconds":15,"tolerance":0.001,"policy":"strict"},
+      "tempo":{"min":55,"max":125,"preferred":88},
+      "tailSeconds":1,
+      "form":"auto",
+      "instrumentCount":2,
+      "replyDelayBeats":0.05
+    }
+  }
+}

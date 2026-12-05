@@ -7,7 +7,8 @@ import {randomUUID} from 'node:crypto';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
-const project = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+// Reproduce the archived wedding entry independently of the current BtM version.
+const weddingVersion = '1.1.0';
 // The explicit manifest keeps user inputs, generated outputs and machine settings out of the release.
 const modules = [
   'arrangement', 'arrangement-baseline', 'arrangement-evidence', 'arrangement-performance',
@@ -56,7 +57,7 @@ const blob = gzipSync(JSON.stringify(contents), {level: 9});
 blob[9] = 255; // Standardize the gzip OS header across build hosts.
 const data = blob.toString('base64').match(/.{1,1024}/g).join('\n');
 const template = await readFile(join(root, 'scripts', 'standalone-wrapper.mjs.in'), 'utf8');
-const entry = template.replace('__APP_VERSION__', JSON.stringify(project.version)).replace('__BUNDLE_DATA__', data);
+const entry = template.replace('__APP_VERSION__', JSON.stringify(weddingVersion)).replace('__BUNDLE_DATA__', data);
 const dist = join(root, 'wedding-music.mjs');
 const temp = dist + '.' + randomUUID() + '.tmp';
 try {
