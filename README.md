@@ -4,6 +4,8 @@
 
 可以先听听《一盏纸灯》。这首一分钟的小样用钢琴和大提琴的实录音色演奏，取材于三段虚构的祝福，其中一位说：“起初我有点紧张。后来我渐渐放松下来。”留意 **0:12.5 到 0:17.5** 的钢琴，同一句里，前几个音之间留着空隙，后几个音慢慢连了起来。[试听《一盏纸灯》](examples/demo.mp3) · [同一乐句，先听旧合成音色，再听实录](examples/timbre-comparison.mp3) · [读三段原话](examples/blessings.jsonl)
 
+[十首婚礼祝福预实验](examples/wedding-study/README.md) 收录十首完整器乐曲、MIDI，以及每首第一段副歌所用的模拟祝福原话。
+
 ## 第一次在自己的电脑上使用
 
 1. [下载项目 ZIP](https://github.com/zLongZz/blessing-to-music/archive/refs/heads/main.zip) 并解压，找到放着 `wedding-music.mjs` 的文件夹。
