@@ -1,0 +1,497 @@
+{
+  "dataset": "blessing-corpus-v1.jsonl",
+  "inputKind": "simulated-text",
+  "sourceCount": 90,
+  "draws": 150,
+  "uniqueDrawn": 80,
+  "arrangedDraws": 123,
+  "semanticFunction": "V2.1",
+  "musicFunction": "V2",
+  "seed": "db6b605919c6bca02de2e174d1e175d6",
+  "instruments": [
+    "钢琴",
+    "大提琴"
+  ],
+  "key": "D major",
+  "bpm": 96,
+  "durationSeconds": 181,
+  "groups": 10,
+  "soundFont": "GeneralUser GS",
+  "tracks": [
+    {
+      "id": "wedding-01",
+      "title": "五个人的合照",
+      "round": 1,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",1]",
+      "inputIds": [
+        "W085",
+        "W001",
+        "W071",
+        "W002",
+        "W037",
+        "W069",
+        "W035",
+        "W080",
+        "W005",
+        "W014",
+        "W020",
+        "W031",
+        "W041",
+        "W007",
+        "W076"
+      ],
+      "included": 12,
+      "deferred": 3,
+      "durationSeconds": 181,
+      "theme": "今天终于相聚",
+      "operation": "converge",
+      "excerpt": {
+        "sourceId": "W069",
+        "quote": "咱五个人的照片",
+        "start": 156,
+        "end": 163,
+        "turn": 3,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W069",
+        "W085"
+      ],
+      "audio": "wedding-01.mp3",
+      "midi": "wedding-01.mid",
+      "sha256": {
+        "audio": "e8731db2c6092700732f32467c099d874a6f807150de8852f7a7ffcf3e41c246",
+        "midi": "c681153f975b376dffd0678618c0842cd1acee5f9c02f88b3ba3492c334f1ec3"
+      }
+    },
+    {
+      "id": "wedding-02",
+      "title": "远远就认出你",
+      "round": 2,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",2]",
+      "inputIds": [
+        "W056",
+        "W020",
+        "W041",
+        "W012",
+        "W032",
+        "W037",
+        "W062",
+        "W066",
+        "W004",
+        "W010",
+        "W021",
+        "W011",
+        "W083",
+        "W040",
+        "W077"
+      ],
+      "included": 11,
+      "deferred": 4,
+      "durationSeconds": 181,
+      "theme": "被认真对待",
+      "operation": "exchange",
+      "excerpt": {
+        "sourceId": "W011",
+        "quote": "远远的我就能瞅见你",
+        "start": 164,
+        "end": 173,
+        "turn": 1,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W011",
+        "W066"
+      ],
+      "audio": "wedding-02.mp3",
+      "midi": "wedding-02.mid",
+      "sha256": {
+        "audio": "f1963be3abbb2f04a1c8d83517aae850a65cf9832769e19a554e037c12e52258",
+        "midi": "be860af8265b2feb724d79381a4f0e02b2dd23fea560f06acdc9ad107076dcf5"
+      }
+    },
+    {
+      "id": "wedding-03",
+      "title": "天天有个好胃口",
+      "round": 3,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",3]",
+      "inputIds": [
+        "W012",
+        "W047",
+        "W039",
+        "W073",
+        "W072",
+        "W035",
+        "W064",
+        "W017",
+        "W001",
+        "W048",
+        "W022",
+        "W033",
+        "W024",
+        "W081",
+        "W065"
+      ],
+      "included": 14,
+      "deferred": 1,
+      "durationSeconds": 181,
+      "theme": "平常日子的好",
+      "operation": "exchange",
+      "excerpt": {
+        "sourceId": "W012",
+        "quote": "天天都有今天这么好的胃口",
+        "start": 11,
+        "end": 23,
+        "turn": 1,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W012",
+        "W073"
+      ],
+      "audio": "wedding-03.mp3",
+      "midi": "wedding-03.mid",
+      "sha256": {
+        "audio": "b02dee7b09ea4a8ec2ddecb181737ca2d0ae7b308d90f4ddb9d5ec940961fd18",
+        "midi": "221d9078f3522648862a160f495077b8a961068a244d9cad7e0957027473c56f"
+      }
+    },
+    {
+      "id": "wedding-04",
+      "title": "来蹭饭的朋友",
+      "round": 4,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",4]",
+      "inputIds": [
+        "W098",
+        "W099",
+        "W006",
+        "W042",
+        "W055",
+        "W081",
+        "W079",
+        "W061",
+        "W048",
+        "W068",
+        "W073",
+        "W060",
+        "W009",
+        "W075",
+        "W034"
+      ],
+      "included": 14,
+      "deferred": 1,
+      "durationSeconds": 181,
+      "theme": "成为自己人",
+      "operation": "acknowledge",
+      "excerpt": {
+        "sourceId": "W009",
+        "quote": "还交着你这么个朋友",
+        "start": 19,
+        "end": 28,
+        "turn": 1,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W009",
+        "W061",
+        "W068",
+        "W075"
+      ],
+      "audio": "wedding-04.mp3",
+      "midi": "wedding-04.mid",
+      "sha256": {
+        "audio": "1b38185323bad1b58dca7be9af7646c010b99a23c53fc77e97d560580eb3087e",
+        "midi": "b0570660a02ff5deaddb10ffe68afb20bae2addc6a692de8986a6f9899de4393"
+      }
+    },
+    {
+      "id": "wedding-05",
+      "title": "把好消息发给你",
+      "round": 5,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",5]",
+      "inputIds": [
+        "W050",
+        "W054",
+        "W074",
+        "W030",
+        "W094",
+        "W088",
+        "W006",
+        "W057",
+        "W004",
+        "W092",
+        "W062",
+        "W079",
+        "W090",
+        "W082",
+        "W022"
+      ],
+      "included": 13,
+      "deferred": 2,
+      "durationSeconds": 181,
+      "theme": "长久的默契",
+      "operation": "echo",
+      "excerpt": {
+        "sourceId": "W057",
+        "quote": "拿起手机还是想发给你",
+        "start": 60,
+        "end": 70,
+        "turn": 1,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W057",
+        "W074",
+        "W090"
+      ],
+      "audio": "wedding-05.mp3",
+      "midi": "wedding-05.mid",
+      "sha256": {
+        "audio": "5486392df4dafe1aefa4b885f7fc668f0a160c595ee05bef7b2ab9f403cb7ac4",
+        "midi": "75193bc31f5dc048d90cb488ad622ffe725ddb86b79041ce3778f088c5a7b1fe"
+      }
+    },
+    {
+      "id": "wedding-06",
+      "title": "拼桌以后",
+      "round": 6,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",6]",
+      "inputIds": [
+        "W044",
+        "W007",
+        "W051",
+        "W013",
+        "W037",
+        "W076",
+        "W064",
+        "W058",
+        "W090",
+        "W060",
+        "W085",
+        "W087",
+        "W079",
+        "W072",
+        "W094"
+      ],
+      "included": 12,
+      "deferred": 3,
+      "durationSeconds": 181,
+      "theme": "成为自己人",
+      "operation": "converge",
+      "excerpt": {
+        "sourceId": "W060",
+        "quote": "那次拼桌",
+        "start": 0,
+        "end": 4,
+        "turn": 1,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W060",
+        "W079"
+      ],
+      "audio": "wedding-06.mp3",
+      "midi": "wedding-06.mid",
+      "sha256": {
+        "audio": "8806ad2edb766be7ce7c9b18d9119cff6f18e872fd8ac24afd402601ea4f0f0e",
+        "midi": "c8719f0399f066ec5f3e99291712be70b222df57deb0abd9264bd7c8c1c59545"
+      }
+    },
+    {
+      "id": "wedding-07",
+      "title": "先睡个懒觉",
+      "round": 7,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",7]",
+      "inputIds": [
+        "W096",
+        "W001",
+        "W007",
+        "W088",
+        "W083",
+        "W003",
+        "W042",
+        "W085",
+        "W035",
+        "W073",
+        "W072",
+        "W071",
+        "W070",
+        "W012",
+        "W028"
+      ],
+      "included": 11,
+      "deferred": 4,
+      "durationSeconds": 181,
+      "theme": "平常日子的好",
+      "operation": "exchange",
+      "excerpt": {
+        "sourceId": "W073",
+        "quote": "先好好睡个懒觉",
+        "start": 109,
+        "end": 116,
+        "turn": 3,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W012",
+        "W073"
+      ],
+      "audio": "wedding-07.mp3",
+      "midi": "wedding-07.mid",
+      "sha256": {
+        "audio": "abf65e97ccfe087e4b2007b1c09b47401e5c033ab1a15846f77f220341e1420f",
+        "midi": "0521f14d7a891cc27fd681f80d5761e991e5e1fcc7449a7d2fe9c00ca79f9bf3"
+      }
+    },
+    {
+      "id": "wedding-08",
+      "title": "这回人都到了",
+      "round": 8,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",8]",
+      "inputIds": [
+        "W061",
+        "W052",
+        "W079",
+        "W041",
+        "W029",
+        "W010",
+        "W055",
+        "W032",
+        "W065",
+        "W094",
+        "W098",
+        "W076",
+        "W047",
+        "W063",
+        "W003"
+      ],
+      "included": 12,
+      "deferred": 3,
+      "durationSeconds": 181,
+      "theme": "今天终于相聚",
+      "operation": "converge",
+      "excerpt": {
+        "sourceId": "W032",
+        "quote": "这回都到了",
+        "start": 111,
+        "end": 116,
+        "turn": 4,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W032",
+        "W047",
+        "W098"
+      ],
+      "audio": "wedding-08.mp3",
+      "midi": "wedding-08.mid",
+      "sha256": {
+        "audio": "5d837880d84da72fd184cc442ba0524099e9225b3c03d32f2da55f6810f893a6",
+        "midi": "c75768481844af52259c17c624df510efa2302aacdf5a619f440b15f4d31bc1a"
+      }
+    },
+    {
+      "id": "wedding-09",
+      "title": "今天当面喊你",
+      "round": 9,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",9]",
+      "inputIds": [
+        "W095",
+        "W042",
+        "W064",
+        "W068",
+        "W015",
+        "W075",
+        "W016",
+        "W036",
+        "W005",
+        "W010",
+        "W051",
+        "W031",
+        "W048",
+        "W024",
+        "W091"
+      ],
+      "included": 13,
+      "deferred": 2,
+      "durationSeconds": 181,
+      "theme": "成为自己人",
+      "operation": "acknowledge",
+      "excerpt": {
+        "sourceId": "W016",
+        "quote": "当着大家这么喊你了",
+        "start": 47,
+        "end": 56,
+        "turn": 1,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W016",
+        "W068",
+        "W075"
+      ],
+      "audio": "wedding-09.mp3",
+      "midi": "wedding-09.mid",
+      "sha256": {
+        "audio": "a222cdb0c87e31639dbd713b34f86d7baf88641eb1c2e041ef922f059c4799bf",
+        "midi": "ebf72e8c1def1e575bcae7034526271b59240c4f9f9d163616bab32da7ce1fb1"
+      }
+    },
+    {
+      "id": "wedding-10",
+      "title": "第三个颜色",
+      "round": 10,
+      "seed": "[\"db6b605919c6bca02de2e174d1e175d6\",10]",
+      "inputIds": [
+        "W030",
+        "W060",
+        "W015",
+        "W069",
+        "W002",
+        "W009",
+        "W099",
+        "W057",
+        "W035",
+        "W095",
+        "W093",
+        "W014",
+        "W067",
+        "W011",
+        "W088"
+      ],
+      "included": 11,
+      "deferred": 4,
+      "durationSeconds": 181,
+      "theme": "成为自己人",
+      "operation": "acknowledge",
+      "excerpt": {
+        "sourceId": "W030",
+        "quote": "以后玩飞行棋咱们就有三个颜色了",
+        "start": 36,
+        "end": 51,
+        "turn": 1,
+        "startSeconds": 10,
+        "endSeconds": 20
+      },
+      "response": [
+        "W009",
+        "W030"
+      ],
+      "audio": "wedding-10.mp3",
+      "midi": "wedding-10.mid",
+      "sha256": {
+        "audio": "a2cabf57f4bc8d4e1ab838daee2fc2ebc0c8ec7691433f2bca061aedfb5ba1ca",
+        "midi": "20de8692d25db17a1e425d24f3597b93dc70fb9be1c723b3872d559893518d0c"
+      }
+    }
+  ]
+}
