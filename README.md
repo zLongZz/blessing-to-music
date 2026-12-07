@@ -2,6 +2,12 @@
 
 BtM（Blessing to Music）把写下或说出的祝福编成器乐曲。项目起于婚礼，希望把亲友说过的话留在音乐里。现在，同一套方法也可以用来表达毕业时的期许、告别时的叮嘱，或社区交接时对下一次相聚的期待。场景可以由使用者命名，作曲从原话里有依据的祝愿、关怀与邀约出发。
 
+## 可视化演示
+
+下载 [演示 HTML](demo/workbench/index.html) 后，用浏览器打开即可离线体验。右上角可以切换毕业送别《下一站，见》和婚礼祝福《相聚》。点「自动演示」查看从读取素材到试听作品的五步流程，也可以直接切换声部轨迹和波形，点击时间轴或乐段定位试听。
+
+从终端启动时，在仓库根目录运行 `node demo/workbench/demo.mjs`，然后输入录音文件夹路径，或直接回车使用内置样例。目录扫描在本机完成，展示中的原话、语义分析和试听使用随页提供的模拟留言及预先渲染的音乐。[录音来源与许可](samples/SOURCES.md)
+
 ## 先听一段社区交接的祝福
 
 示例中，一位志愿者记得停电那晚有人举着手电，最后说“明年我们一起回来点亮阅览室吧”。下面的命令把这组留言编成 15 秒的钢琴与大提琴二重奏。下载项目并解压，在项目目录用 Node.js 24 运行。[下载源码](https://github.com/zLongZz/blessing-to-music/archive/refs/heads/main.zip) · [读示例原话](examples/text-to-music/station.jsonl)
@@ -39,6 +45,7 @@ node btm.mjs --input blessing.txt --wav --out my-music
 | --- | --- |
 | [btm.mjs](btm.mjs) · [research/](research/) | 多场景命令行入口，以及语义、编排、音乐三个函数的实现 |
 | [examples/](examples/) | 按场景查找祝福原文、编曲配置和试听音频 |
+| [demo/workbench/](demo/workbench/) | 可离线运行的可视化演示及终端入口 |
 | [docs/](docs/) | 算法与变量说明、婚礼版使用手册 |
 | [samples/](samples/) | 逐音录音、音源清单与采样授权 |
 | [wedding-music.mjs](wedding-music.mjs) · [src/](src/) | v1.1 婚礼单文件程序、早期实现和新版复用的基础模块 |
