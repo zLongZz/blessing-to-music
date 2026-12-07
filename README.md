@@ -54,11 +54,10 @@ node btm.mjs --input blessing.txt --wav --out my-music
 | [btm.mjs](btm.mjs) | 多场景命令行入口 |
 | [examples/](examples/) | 按场景查找祝福原文、编曲配置和试听音频 |
 | [demo/workbench/](demo/workbench/) | 可离线运行的可视化演示及终端入口 |
-| [docs/](docs/) | 使用手册与技术文档 |
+| [docs/](docs/) | 录音转写、算法说明和兼容手册 |
 | [研究与函数设计](research/) | 函数设计、实验方案与参考资料 |
 | [samples/](samples/) | 逐音录音、音源清单与采样授权 |
-| [wedding-music.mjs](wedding-music.mjs) · [src/](src/) | v1.1 婚礼单文件程序、早期实现和新版复用的基础模块 |
-| [scripts/](scripts/) · [test/](test/) · [自动检查](.github/workflows/) | 构建旧版单文件、转写、运行测试与跨平台验证 |
+| [src/](src/) · [scripts/](scripts/) · [test/](test/) | 共用的底层模块、构建脚本与测试 |
 | [CHANGELOG.md](CHANGELOG.md) · [licenses/](licenses/) | 版本变更与随附依赖的许可文本 |
 
 代码及虚构文本采用 MIT 许可。第三方录音和依赖按各自许可使用。[项目许可](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
