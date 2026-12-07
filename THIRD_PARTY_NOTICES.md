@@ -18,3 +18,13 @@ The default piano and cello arrangement uses recorded instrument samples. Source
 - A configured external semantic reader is subject to the terms of its endpoint. The offline rules, MIDI and default audio renderer require no API key.
 
 The example MIDI, WAV and generated score can be reproduced from the text and configuration under `examples/`.
+
+
+## 把下一拍留给你
+
+《把下一拍留给你》是以逐音实录采样重新演奏、混音的四乐章婚礼作品。仓库提供整曲 MP3 供试听。原始采样及其许可见各来源。
+
+- 小号与弦乐使用 Versilian Studios 的 VSCO 2 Community Edition（Sam Gossner、Simon Dalzell 录音，Elan Hickler / Soundemote 切样）及 Nicholas Brosowsky 整理的 tonejs-instruments 样本。整曲制作中对采样做了选音、移调、包络、力度及空间处理。[VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) · [tonejs-instruments 来源](https://github.com/nbrosowsky/tonejs-instruments/blob/master/sample-source-info.txt) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- 弦乐和班卓使用 Philharmonia Orchestra 的录音。高音萨克斯使用 University of Iowa Electronic Music Studios 的录音，由 Michael Giles 演奏。部分小号音符也使用 Iowa 独奏录音。[Philharmonia Orchestra](https://philharmonia.co.uk/resources/sound-samples/) · [Iowa 乐器录音库](https://theremin.music.uiowa.edu/MIS.html)
+- 钢弦吉他使用 FlameStudios 为 FreePats 录制的 Seagull 原声吉他。手风琴使用 Jeff Stauffer 为 FreePats 录制的 Hohner 钮扣手风琴。管风琴使用 Simon Dalzell（Ivy Audio）为 VCSL 录制的 Pipe Organ。[钢弦吉他](https://freepats.zenvoid.org/Guitar/steel-acoustic-guitar.html) · [手风琴](https://github.com/freepats/button-accordion-HN/releases/tag/2024-03-29) · [VCSL](https://github.com/sgossner/VCSL)
+- 钢琴、长笛、打击乐及部分混响使用 Apple Logic Pro 和 GarageBand 音源。[Apple 关于内容使用的说明](https://support.apple.com/en-us/101908)
