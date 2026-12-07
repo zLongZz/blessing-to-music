@@ -24,16 +24,16 @@ BtM 最初是为一场婚礼做的。筹备婚礼时，我们想把亲友送来�
 
 从终端启动时，在仓库根目录运行 `node demo/workbench/demo.mjs`，然后输入录音文件夹路径，或直接回车使用内置样例。目录扫描在本机完成，展示中的原话、语义分析和试听使用随页提供的模拟留言及预先渲染的音乐。[录音来源与许可](samples/SOURCES.md)
 
-## 先听一段社区交接的祝福
+## 复现毕业送别《下一站，见》
 
-示例中，一位志愿者记得停电那晚有人举着手电，最后说“明年我们一起回来点亮阅览室吧”。下面的命令把这组留言编成 15 秒的钢琴与大提琴二重奏。下载项目并解压，在项目目录用 Node.js 24 运行。[下载源码](https://github.com/zLongZz/blessing-to-music/archive/refs/heads/main.zip) · [读示例原话](examples/text-to-music/station.jsonl)
+三条模拟留言从毕业照那天说起，写到宿舍深夜留着的一盏灯，也祝同学们去到自己喜欢的地方。下面的命令用可视化演示中的同一组留言和配置，生成一首 24 秒的钢琴与大提琴二重奏。下载项目并解压，在项目目录用 Node.js 24 运行。[下载源码](https://github.com/zLongZz/blessing-to-music/archive/refs/heads/main.zip) · [读示例原话](examples/text-to-music/graduation.jsonl)
 
 ```sh
 npm ci
-node btm.mjs --input examples/text-to-music/station.jsonl --config examples/text-to-music/research-community.json --wav --stems --out community-out
+node btm.mjs --input examples/text-to-music/graduation.jsonl --config examples/text-to-music/research-graduation.json --wav --stems --out graduation-out
 ```
 
-打开 `community-out/music.wav` 听整曲，打开 `stems/` 听单件乐器。用读谱软件打开 `notation/full.musicxml` 看总谱。想知道哪句话影响了哪一段，可以对照 `analysis.json` 里的引文与 `song-plan.json` 里的乐段。每次运行请换一个新的输出目录。
+打开 `graduation-out/music.wav` 听整曲，进入同一目录下的 `stems/` 听单件乐器，或用读谱软件打开 `notation/full.musicxml` 看总谱。对照 `analysis.json` 里的引文和 `song-plan.json` 里的乐段，就能看到哪句话用在了哪里。再次运行时请指定新的输出目录。
 
 ## 换成自己的祝福
 
@@ -45,7 +45,7 @@ node btm.mjs --input blessing.txt --wav --out my-music
 
 - **场景**可以自行填写。留空时，程序只根据原文中明确的场合线索推断。“毕业快乐”表达了祝愿，单凭这句话还不足以判断说话人身在毕业典礼。缺少依据时，结果保留“未指定场景”。
 - **时长、配器与曲式**可以分别指定。省略时默认目标为 60 秒，通常由钢琴主奏、大提琴回应，并根据可用的音源和原话的发展安排声部与段落。整批留言都缺少祝福依据时，只输出分析和计划。
-- **音色**随项目提供钢琴、大提琴、小提琴和小号的逐音实录。`--wav` 生成混音，`--stems` 导出分轨。也可以用 `--sample-bank` 载入自己的采样清单。[配置示例](examples/text-to-music/research-community.json) · [录音来源与许可](samples/SOURCES.md)
+- **音色**随项目提供钢琴、大提琴、小提琴和小号的逐音实录。`--wav` 生成混音，`--stems` 导出分轨。也可以用 `--sample-bank` 载入自己的采样清单。[配置示例](examples/text-to-music/research-graduation.json) · [录音来源与许可](samples/SOURCES.md)
 
 ## 项目目录
 

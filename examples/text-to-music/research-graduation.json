@@ -1,0 +1,15 @@
+{
+  "scene": {"id":"graduation","name":"毕业送别","audience":"即将毕业的同学","focus":["回忆","祝愿"]},
+  "purpose": {"name":"送给即将各奔东西的同学","focus":["祝愿","未来"]},
+  "selection": {"mode":"all"},
+  "arrangement": {
+    "title":"下一站，见",
+    "research":{
+      "duration":{"seconds":24,"tolerance":0.001,"policy":"strict"},
+      "tempo":{"min":55,"max":125,"preferred":84},
+      "tailSeconds":1,
+      "form":"auto",
+      "instrumentCount":2
+    }
+  }
+}

@@ -7,7 +7,7 @@
 | 用途 | 输入与配置 | 结果 |
 | --- | --- | --- |
 | 《把下一拍留给你》 | 婚礼现场作品，四乐章，3 分 33.575 秒 | [试听定稿（MP3）](audio/save-the-next-beat-for-you.mp3) · [录音出处与署名](../THIRD_PARTY_NOTICES.md#把下一拍留给你) |
-| 社区阅览室交接 | [三条留言](text-to-music/station.jsonl) · [社区配置](text-to-music/research-community.json) | 用 `btm.mjs` 生成 15 秒钢琴与大提琴二重奏 |
+| 毕业送别《下一站，见》 | [三条模拟留言](text-to-music/graduation.jsonl) · [毕业配置](text-to-music/research-graduation.json) | 用 `btm.mjs` 复现演示中的 24 秒钢琴与大提琴二重奏 |
 | 婚礼祝福 | [15 条模拟短句](blessings.demo.json) · [婚礼配置](text-to-music/research-wedding.json) | 用 `btm.mjs` 生成 60 秒四声部编曲 |
 | 《一盏纸灯》 | [三段虚构祝福](blessings.jsonl) · [作品配置](config.json) | 用 `wedding-music.mjs --demo` 复现早期婚礼示例。[听作品](audio/demo.mp3) · [比较两种音色](audio/timbre-comparison.mp3) |
 

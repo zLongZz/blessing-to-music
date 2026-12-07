@@ -79,12 +79,12 @@ $$T_k(B,v)=\frac{60 B w_k}{v}+r, \qquad v_{\min}\leq v\leq v_{\max}.$$
 在项目根目录使用 Node.js 24。每次指定一个新输出目录。先进行符号生成只需向同一命令省略 --sample-bank 与 --stems。
 
 ```sh
-node btm.mjs --input examples/text-to-music/station.jsonl --out research-auto-out
+node btm.mjs --input examples/text-to-music/graduation.jsonl --out research-auto-out
 
-node btm.mjs --input examples/text-to-music/station.jsonl \
-  --config examples/text-to-music/research-community.json \
+node btm.mjs --input examples/text-to-music/graduation.jsonl \
+  --config examples/text-to-music/research-graduation.json \
   --sample-bank samples/bank.json \
-  --stems --out research-community-out
+  --stems --out research-graduation-out
 
 node btm.mjs --input examples/blessings.demo.json \
   --config examples/text-to-music/research-wedding.json \
@@ -104,4 +104,4 @@ node --test test/research-arrangement.test.mjs
 4. 固定曲谱与整体响度，比较 SF2、逐音实录与逐句演奏优化的自然度及起音一致性。
 5. 四乐章定稿用于读取和核验复杂曲谱。其原版与合成盲听分别保留，范例结果用于验证流程与主题复用。
 
-本轮工程验证包括 6、60、180 秒和 1、2、4 声部，及速度冲突的严格与近似两种行为。15 秒社区二重奏和 60 秒婚礼四声部实跑通过，逐音回读核对了总谱、组谱、移调分谱和分谱 MIDI。另用 301 秒单音及余响测试实录渲染容量。该项测试检验输出时长，长篇作品的曲式和表达质量另做听评。
+本轮工程验证包括 6、60、180 秒和 1、2、4 声部，及速度冲突的严格与近似两种行为。早期的 15 秒二重奏和 60 秒婚礼四声部用例均通过，逐音回读核对了总谱、组谱、移调分谱和分谱 MIDI。另用 301 秒单音及余响测试实录渲染容量。该项测试检验输出时长，长篇作品的曲式和表达质量另做听评。
