@@ -1,0 +1,446 @@
+{
+  "version": "2.2",
+  "scene": {
+    "name": "婚礼",
+    "description": "",
+    "audience": "",
+    "focus": [],
+    "source": "user"
+  },
+  "purpose": {
+    "name": "祝福",
+    "description": "",
+    "audience": "",
+    "focus": [],
+    "source": "user"
+  },
+  "profile": "wedding",
+  "hookId": null,
+  "selection": {
+    "mode": "all",
+    "seed": null,
+    "requested": "all",
+    "roles": [],
+    "available": 1,
+    "eligible": 1,
+    "selected": 1,
+    "shortfall": 0,
+    "ids": [
+      "W062"
+    ]
+  },
+  "items": [
+    {
+      "id": "W062",
+      "text": "有件事我攒了好久，本来上回跟你们一起吃午饭就想说，那碗汤一端上来，咱俩光顾着捞丸子，又忘了。大学有一次我考砸了，嘴上说没事，回宿舍还挺大声地问晚上吃什么。家里打电话来，我一看那个号码就不敢接。别人都去吃饭了，你原本在下铺补袜子，看我把电话按掉，就说你想吃橘子，问我想不想要。我说不吃，你把袜子塞枕头下面，趿拉着拖鞋出去了。我打回家，在寝室里一边哭一边讲，已经不记得讲了什么。只记得等我把脸洗好，你才回来，手里拎的就是楼下能买到的那种橘子。过了几天我听隔壁的同学说，你那天下午在她们宿舍坐了老半天，连晚饭吃什么都商量了三轮。我这才知道，你是怕我没说完。那会儿觉得丢脸，连谢都没好意思谢。今天我终于能告诉你，那天让我一个人安安心心打完那通电话，我到现在还记得。谢谢你呀。祝你和眼前这个连碗里最后一颗丸子都肯捞给你的人，好好过你们的小日子。",
+      "roles": [],
+      "roleSource": null,
+      "selfReports": null,
+      "addressCues": [],
+      "elements": [
+        {
+          "archiveDigest": "dc5858553ef8054ea5f2618ef173a6c01bdec2929774174c530d6eafa8ab8423",
+          "theme": "被认真对待",
+          "path": "story",
+          "tags": [
+            "被认真对待"
+          ],
+          "contextTags": [
+            "祝福"
+          ],
+          "meaning": "讲述者后来把对方的走开理解为给自己留出安心通话的时间，今天终于说出谢谢",
+          "evidence": [
+            {
+              "quote": "趿拉着拖鞋出去了",
+              "start": 152,
+              "end": 160,
+              "turn": 1
+            },
+            {
+              "quote": "你才回来",
+              "start": 197,
+              "end": 201,
+              "turn": 1
+            },
+            {
+              "quote": "你是怕我没说完",
+              "start": 267,
+              "end": 274,
+              "turn": 1
+            },
+            {
+              "quote": "那天让我一个人安安心心打完那通电话",
+              "start": 302,
+              "end": 319,
+              "turn": 1
+            },
+            {
+              "quote": "我这才知道",
+              "start": 261,
+              "end": 266,
+              "turn": 1
+            },
+            {
+              "quote": "谢谢你呀",
+              "start": 328,
+              "end": 332,
+              "turn": 1
+            }
+          ],
+          "operation": "withdraw",
+          "source": "婚礼题库读解",
+          "details": {
+            "event": {
+              "text": "趿拉着拖鞋出去了 … 你才回来",
+              "evidence": [
+                {
+                  "quote": "趿拉着拖鞋出去了",
+                  "start": 152,
+                  "end": 160,
+                  "turn": 1
+                },
+                {
+                  "quote": "你才回来",
+                  "start": 197,
+                  "end": 201,
+                  "turn": 1
+                }
+              ]
+            },
+            "process": {
+              "text": "退开给人留空间",
+              "evidence": [
+                {
+                  "quote": "趿拉着拖鞋出去了",
+                  "start": 152,
+                  "end": 160,
+                  "turn": 1
+                },
+                {
+                  "quote": "你才回来",
+                  "start": 197,
+                  "end": 201,
+                  "turn": 1
+                },
+                {
+                  "quote": "你是怕我没说完",
+                  "start": 267,
+                  "end": 274,
+                  "turn": 1
+                },
+                {
+                  "quote": "那天让我一个人安安心心打完那通电话",
+                  "start": 302,
+                  "end": 319,
+                  "turn": 1
+                }
+              ]
+            },
+            "outcome": {
+              "text": "心意被理解",
+              "evidence": [
+                {
+                  "quote": "你是怕我没说完",
+                  "start": 267,
+                  "end": 274,
+                  "turn": 1
+                },
+                {
+                  "quote": "那天让我一个人安安心心打完那通电话",
+                  "start": 302,
+                  "end": 319,
+                  "turn": 1
+                }
+              ]
+            },
+            "claims": {
+              "intent": [
+                {
+                  "kind": "迟到的感谢",
+                  "meaning": "今天把当时没来得及说的感谢当面讲出来",
+                  "evidence": {
+                    "quote": "今天我终于能告诉你",
+                    "start": 292,
+                    "end": 301,
+                    "turn": 1
+                  },
+                  "time": "present",
+                  "mode": "asserted",
+                  "basis": "全文读解",
+                  "actor": "讲述者",
+                  "target": "当时的朋友",
+                  "cause": {
+                    "quote": "那天让我一个人安安心心打完那通电话",
+                    "start": 302,
+                    "end": 319,
+                    "turn": 1
+                  }
+                }
+              ],
+              "story": [
+                {
+                  "kind": "亲历动作",
+                  "meaning": "对方先出了门，等讲述者洗好脸才回来",
+                  "evidence": {
+                    "quote": "趿拉着拖鞋出去了",
+                    "start": 152,
+                    "end": 160,
+                    "turn": 1
+                  },
+                  "time": "past",
+                  "mode": "asserted",
+                  "basis": "全文读解"
+                },
+                {
+                  "kind": "转述",
+                  "meaning": "在隔壁待了很久是后来间接得知的",
+                  "evidence": {
+                    "quote": "过了几天我听隔壁的同学说",
+                    "start": 219,
+                    "end": 231,
+                    "turn": 1
+                  },
+                  "time": "past",
+                  "mode": "reported",
+                  "basis": "全文读解"
+                }
+              ],
+              "emotion": [
+                {
+                  "kind": "过去的感受",
+                  "meaning": "讲述者事后回忆自己当时觉得丢脸",
+                  "evidence": {
+                    "quote": "那会儿觉得丢脸",
+                    "start": 275,
+                    "end": 282,
+                    "turn": 1
+                  },
+                  "time": "past",
+                  "mode": "asserted",
+                  "basis": "全文读解",
+                  "actor": "讲述者"
+                }
+              ],
+              "dialogue": [],
+              "imagery": []
+            }
+          },
+          "ref": 0,
+          "semanticBasis": "原文支持的解释",
+          "operationBasis": "作曲假设",
+          "blessingRole": "context",
+          "scoreEvidence": [
+            {
+              "quote": "趿拉着拖鞋出去了",
+              "start": 152,
+              "end": 160,
+              "turn": 1
+            },
+            {
+              "quote": "你才回来",
+              "start": 197,
+              "end": 201,
+              "turn": 1
+            },
+            {
+              "quote": "你是怕我没说完",
+              "start": 267,
+              "end": 274,
+              "turn": 1
+            },
+            {
+              "quote": "那天让我一个人安安心心打完那通电话",
+              "start": 302,
+              "end": 319,
+              "turn": 1
+            },
+            {
+              "quote": "我这才知道",
+              "start": 261,
+              "end": 266,
+              "turn": 1
+            },
+            {
+              "quote": "谢谢你呀",
+              "start": 328,
+              "end": 332,
+              "turn": 1
+            }
+          ],
+          "purpose": {
+            "rank": 1,
+            "match": "祝福"
+          },
+          "scene": {
+            "rank": 0,
+            "match": null
+          }
+        },
+        {
+          "theme": "感谢",
+          "path": "intent",
+          "tags": [
+            "感谢",
+            "感恩",
+            "致谢",
+            "答谢"
+          ],
+          "operation": "acknowledge",
+          "meaning": "谢谢你呀",
+          "evidence": [
+            {
+              "quote": "谢谢你呀",
+              "start": 328,
+              "end": 332,
+              "turn": 1
+            }
+          ],
+          "source": "显式文字线索",
+          "ref": 1,
+          "semanticBasis": "直接用语",
+          "operationBasis": "作曲假设",
+          "blessingRole": "gratitude",
+          "scoreEvidence": [
+            {
+              "quote": "谢谢你呀",
+              "start": 328,
+              "end": 332,
+              "turn": 1
+            }
+          ],
+          "purpose": {
+            "rank": 0,
+            "match": null
+          },
+          "scene": {
+            "rank": 0,
+            "match": null
+          }
+        },
+        {
+          "theme": "期待未来",
+          "path": "intent",
+          "tags": [
+            "希望",
+            "期待",
+            "展望",
+            "未来",
+            "祝愿",
+            "祝福"
+          ],
+          "operation": null,
+          "meaning": "祝你和眼前这个连碗里最后一颗丸子都肯捞给你的人",
+          "evidence": [
+            {
+              "quote": "祝你和眼前这个连碗里最后一颗丸子都肯捞给你的人",
+              "start": 333,
+              "end": 356,
+              "turn": 1
+            }
+          ],
+          "source": "显式文字线索",
+          "ref": 2,
+          "semanticBasis": "直接用语",
+          "operationBasis": "作曲假设",
+          "blessingRole": "context",
+          "scoreEvidence": [
+            {
+              "quote": "祝你和眼前这个连碗里最后一颗丸子都肯捞给你的人",
+              "start": 333,
+              "end": 356,
+              "turn": 1
+            }
+          ],
+          "purpose": {
+            "rank": 1,
+            "match": "祝福"
+          },
+          "scene": {
+            "rank": 0,
+            "match": null
+          }
+        }
+      ],
+      "held": [],
+      "blessingIntent": {
+        "status": "contextual",
+        "basis": "archived-reading",
+        "meaning": "讲述者后来把对方的走开理解为给自己留出安心通话的时间，今天终于说出谢谢",
+        "evidence": [
+          {
+            "ref": 0,
+            "role": "context",
+            "quote": {
+              "quote": "趿拉着拖鞋出去了",
+              "start": 152,
+              "end": 160,
+              "turn": 1
+            }
+          },
+          {
+            "ref": 0,
+            "role": "context",
+            "quote": {
+              "quote": "你才回来",
+              "start": 197,
+              "end": 201,
+              "turn": 1
+            }
+          },
+          {
+            "ref": 0,
+            "role": "context",
+            "quote": {
+              "quote": "我这才知道",
+              "start": 261,
+              "end": 266,
+              "turn": 1
+            }
+          },
+          {
+            "ref": 0,
+            "role": "context",
+            "quote": {
+              "quote": "你是怕我没说完",
+              "start": 267,
+              "end": 274,
+              "turn": 1
+            }
+          },
+          {
+            "ref": 0,
+            "role": "context",
+            "quote": {
+              "quote": "那天让我一个人安安心心打完那通电话",
+              "start": 302,
+              "end": 319,
+              "turn": 1
+            }
+          },
+          {
+            "ref": 0,
+            "role": "context",
+            "quote": {
+              "quote": "谢谢你呀",
+              "start": 328,
+              "end": 332,
+              "turn": 1
+            }
+          }
+        ],
+        "targets": [],
+        "speakers": [],
+        "eventTopics": []
+      },
+      "selected": 0,
+      "selectionSource": "透明优先规则",
+      "choiceReason": "祝福"
+    }
+  ],
+  "arrangementMode": "research",
+  "task": {
+    "name": "祝福器乐创作",
+    "source": "tool"
+  },
+  "blessingSchema": 1
+}

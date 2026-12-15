@@ -26,7 +26,7 @@ BtM 最初是为一场婚礼做的。筹备婚礼时，我们想把亲友送来�
 
 ## 复现毕业送别《下一站，见》
 
-三条模拟留言从毕业照那天说起，写到宿舍深夜留着的一盏灯，也祝同学们去到自己喜欢的地方。下面的命令用可视化演示中的同一组留言和配置，生成一首 24 秒的钢琴与大提琴二重奏。下载项目并解压，在项目目录用 Node.js 24 运行。[下载源码](https://github.com/zLongZz/blessing-to-music/archive/refs/heads/main.zip) · [读示例原话](examples/text-to-music/graduation.jsonl)
+三条模拟留言从毕业照那天说起，写到宿舍深夜留着的一盏灯，也祝同学们去到自己喜欢的地方。下面的命令用演示中的同一组留言和配置，生成一首 24 秒的钢琴与大提琴二重奏。演示使用当前算法按标准奏法预先渲染的单声道试听，命令行导出立体声。下载项目并解压，在项目目录用 Node.js 24 运行。[下载源码](https://github.com/zLongZz/blessing-to-music/archive/refs/heads/main.zip) · [读示例原话](examples/text-to-music/graduation.jsonl)
 
 ```sh
 npm ci
@@ -34,6 +34,12 @@ node btm.mjs --input examples/text-to-music/graduation.jsonl --config examples/t
 ```
 
 打开 `graduation-out/music.wav` 听整曲，进入同一目录下的 `stems/` 听单件乐器，或用读谱软件打开 `notation/full.musicxml` 看总谱。对照 `analysis.json` 里的引文和 `song-plan.json` 里的乐段，就能看到哪句话用在了哪里。再次运行时请指定新的输出目录。
+
+要重放这次编曲，请保留输出目录里的分析和配置，用同一套音源运行以下命令。
+
+```sh
+node btm.mjs --analysis graduation-out/analysis.json --config graduation-out/arrangement-config.json --wav --out replay-out
+```
 
 ## 换成自己的祝福
 
@@ -46,6 +52,12 @@ node btm.mjs --input blessing.txt --wav --out my-music
 - **场景**可以自行填写。留空时，程序只根据原文中明确的场合线索推断。“毕业快乐”表达了祝愿，单凭这句话还不足以判断说话人身在毕业典礼。缺少依据时，结果保留“未指定场景”。
 - **时长、配器与曲式**可以分别指定。省略时默认目标为 60 秒，通常由钢琴主奏、大提琴回应，并根据可用的音源和原话的发展安排声部与段落。整批留言都缺少祝福依据时，只输出分析和计划。
 - **音色**随项目提供钢琴、大提琴、小提琴和小号的逐音实录。`--wav` 生成混音，`--stems` 导出分轨。也可以用 `--sample-bank` 载入自己的采样清单。[配置示例](examples/text-to-music/research-graduation.json) · [录音来源与许可](samples/SOURCES.md)
+
+## 让某句祝福留在曲子里
+
+从上面的[毕业配置](examples/text-to-music/research-graduation.json)开始，在 `arrangement.research` 中加入 `"requiredSourceIds": ["G01"]`，就能要求保留第一条留言的入谱片段。若时长不够或留言缺少依据，程序会在 `song-plan.json` 中给出原因。想听听大提琴怎样延长祝愿的尾音、在邀约后留出空隙，还可以加入 `"expression": "expressive"`。默认采用标准奏法。
+
+[查看 2.3.0-rc.2 的编排选项与重放说明](docs/research-pipeline.md#留言选择与局部奏法)
 
 ## 项目目录
 

@@ -1,3 +1,6 @@
+import { directFrame, uncertainIntent, intentFrame, isReunion, allowSpan } from './intent-frames.mjs';
+import { interactionScopes } from './intent-boundaries.mjs';
+import { scopeVeto } from './discourse-scope.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { anchor, digest, operators, paths, textUnits } from '../src/semantic-evidence.mjs';
@@ -57,7 +60,7 @@ function contextualFutureWishes(text, units) {
     if (!/^[，,]\s*$/u.test(text.slice(time.end,next.start)) ||
         speechScope(text,time) !== 'direct' || speechScope(text,next) !== 'direct') continue;
     const support = /^(?:.{1,12}时(?:候)?)?(?:也|总|仍|都会)?有人(?:(?:给|替|为)(?:你们|你|您)留(?:一)?盏(?:明)?灯|陪(?:你们|你|您)(?:说话|走一段路)|听(?:你们|你|您)说话)$/u;
-    if (!support.test(next.quote)) continue;
+    if (!support.test(next.quote) || scopeVeto(text,units,index-1,'wish') || scopeVeto(text,units,index,'wish')) continue;
     const span = anchor(text,units,{start:time.start,quote:text.slice(time.start,next.end)});
     elements.push({theme:'含蓄祝愿',path:'intent',tags:['祝愿','关怀'],operation:'sustain',blessingRole:'wish',
       meaning:span.quote,evidence:[span],source:'显式文字线索'});
@@ -68,8 +71,19 @@ function contextualFutureWishes(text, units) {
 function ruleElements(row, units, research = false) {
   const elements = research ? contextualFutureWishes(row.text,units) : [];
   for (const rule of research ? [...expressions,...blessingExpressions] : expressions) {
+    if (research && ['期待未来','发出邀请'].includes(rule.theme)) {
+      for (const index of units.keys()) {
+        const frame=intentFrame(row.text,units,index,rule);
+        if (frame) elements.push(frame);
+      }
+      continue;
+    }
     const evidence = [];
-    for (const unit of units) {
+    for (const [index,unit] of units.entries()) {
+      if (research && literalRoles.get(rule.theme)==='wish' && !directFrame(row.text,units,index)) continue;
+      const role=rule.path==='dialogue' ? 'response' : literalRoles.get(rule.theme) ?? 'context';
+      if (research && ((rule.path==='intent' && uncertainIntent(row.text,unit)) ||
+          (role!=='context' && scopeVeto(row.text,units,index,role)))) continue;
       if (!rule.pattern.test(unit.quote) || speechScope(row.text,unit)!=='direct') continue;
       // A bare verb in negated, quoted or counterfactual material cannot establish a present action.
       const before = row.text.slice(0,unit.start).split(/[。！？!?；;\n]/u).at(-1);
@@ -80,23 +94,25 @@ function ruleElements(row, units, research = false) {
           /没(?:有)?(?:把|交给|递给|听见|听到)|不打算|并未|并没|不是|不曾|不会|别以为/u.test(unit.quote)) continue;
       evidence.push(anchor(row.text,units,unit));
     }
-    if (research && rule.theme === '期待未来') {
-      for (const span of evidence) {
-        const index = units.findIndex(unit=>unit.start === span.start);
-        const next = units[index+1];
-        if (next && next.turn === span.turn && /(?:后|时|以后|之后)$/u.test(span.quote) &&
-            /^[，,]\s*$/u.test(row.text.slice(span.end,next.start)) && speechScope(row.text,next) === 'direct') {
-          Object.assign(span,anchor(row.text,units,{start:span.start,quote:row.text.slice(span.start,next.end)}));
-        }
-        elements.push({theme:rule.theme,path:rule.path,tags:rule.tags,operation:rule.operation,
-          meaning:span.quote,evidence:[span],source:'显式文字线索'});
-      }
-      continue;
-    }
     if (evidence.length) elements.push({theme:rule.theme, path:rule.path, tags:rule.tags, operation:rule.operation,
       meaning:evidence[0].quote, evidence, source:'显式文字线索'});
   }
-  return elements;
+  if (!research) return elements;
+  // Use the longest contiguous direct wish when a formula and a fuller
+  // optative share the same start. Retain the formula's thematic tags.
+  const framed = new Map(elements.filter(e=>e.blessingRole==='wish' && e.fieldEvidence)
+    .map(e=>[e.evidence[0].start,e]));
+  return elements.flatMap(e=>{
+    if (e.fieldEvidence || literalRoles.get(e.theme)!=='wish')return [e];
+    const remaining=e.evidence.filter(span=>{
+      const f=framed.get(span.start);
+      if(!f || f.evidence[0].end<span.end)return true;
+      f.tags=[...new Set([...f.tags,...e.tags])];
+      if(f.evidence[0].end===span.end)f.theme=e.theme;
+      return false;
+    });
+    return remaining.length?[{...e,evidence:remaining,meaning:remaining[0].quote}]:[];
+  });
 }
 
 const extractPrompt = `从原文中抽取可独立引用的事件、表达意图、情感、回应或意象。逐项保留证据。不得补写人物故事或假设仪式目的。
@@ -160,6 +176,7 @@ function omittedContext(value) {
 export function arrangementBrief(config) {
   const brief = {...config.music,...config.arrangement};
   const legacy = ['baseSpec','tracks','maxGroups','placements','protectedSections'].some(key => key in brief);
+  assert.ok(!(legacy && (config.task==='blessing' || brief.research!==undefined)), '科研编排不支持既有整谱或传统编排选项');
   if (!legacy && brief.research === undefined && (config.task === 'blessing' || omittedContext(config.scene) || omittedContext(config.purpose)))
     return {...brief,research:{}};
   return brief;
@@ -208,18 +225,20 @@ function interpretRole(element) {
   return literalRoles.get(element.theme) ?? 'context';
 }
 
-function cleanSpan(text,units,span) {
+function cleanSpan(text,units,span,role) {
   if (!text || text.slice(span.start,span.end) !== span.quote ||
       /�|<(?:unk|inaudible)>|被截断|听不清|无法识别|听不见的片段|inaudible/iu.test(span.quote)) return false;
   const covered = units.filter(unit=>unit.start < span.end && unit.end > span.start);
-  if (!covered.length || covered.some(unit=>speechScope(text,unit) !== 'direct' || unit.turn !== covered[0].turn)) return false;
+  if (['wish','invitation','care','gratitude'].includes(role) &&
+      covered.some(unit=>scopeVeto(text,units,units.indexOf(unit),role))) return false;
+  if (!covered.length || covered.some(unit=>!allowSpan(text,unit,role,span.quote) || unit.turn !== covered[0].turn)) return false;
   const prefix = text.slice(0,covered[0].start).split(/[。！？!?；;\n]/u).at(-1);
   return !/转述|说过|原话是|台词|假如|如果|举例/u.test(prefix) &&
     !(/当年|那次|去年/u.test(prefix) && /^(愿|祝|新婚快乐|毕业快乐)/u.test(span.quote)) &&
     !/(?:希望|愿|祝).{0,8}(?:倒霉|去死|不得好死|倒大霉)/u.test(span.quote);
 }
 
-function assessBlessing(item) {
+function assessBlessing(item,scope) {
   const events = item.elements.flatMap(e=>e.scoreEvidence.map(quote=>({ref:e.ref,role:e.blessingRole,quote})));
   const contextualWish = e => item.elements[e.ref].theme === '含蓄祝愿';
   const direct = events.filter(e => e.role === 'wish' && !contextualWish(e));
@@ -230,15 +249,20 @@ function assessBlessing(item) {
   const archiveEvidence = archived ? events.filter(e=>e.ref === archived.ref) : [];
   const context = events.filter(e => e.role === 'wish' && contextualWish(e));
   for (const cue of events) {
-    const reunion = cue.role === 'invitation' && /^(?:明年|下次|下回|改天).*?(?:回来|再来|再聚|重聚|再会|再见)/u.test(cue.quote.quote) &&
-      !/开会|登记|交表|提交|签到|考勤/u.test(cue.quote.quote);
+    const reunion = cue.role === 'invitation' && isReunion(cue.quote.quote);
     if (cue.role !== 'care' && !reunion) continue;
-    const support = events.find(e => e.quote.turn === cue.quote.turn && e.quote.start !== cue.quote.start &&
+    const support = events.find(e => scope(e.quote) === scope(cue.quote) && e.quote.start !== cue.quote.start &&
       ['memory','gratitude','care'].includes(e.role));
     if (support) context.push(support,cue);
   }
   const basis = [...direct,...context,...archiveEvidence];
-  const evidence = [...new Map(basis.map(event => [event.quote.start,event])).values()].sort((a,b)=>a.quote.start-b.quote.start);
+  // Preserve independent source roles, even where an archived reading shares a start.
+  const unique = new Map();
+  for (const event of basis) {
+    const key = [event.quote.turn,event.quote.start,event.role].join('/');
+    if(!unique.has(key) || unique.get(key).quote.end < event.quote.end) unique.set(key,event);
+  }
+  const evidence = [...unique.values()].sort((a,b)=>a.quote.start-b.quote.start);
   const referents = basis.flatMap(({ref,quote}) => {
     const element = item.elements[ref];
     const target = element.fieldEvidence?.target?.quote ?? /^(?:也|真心)?(?:希望|祝愿?|愿)(你们俩|你们|大家|各位|你|我们)/u.exec(quote.quote)?.[1];
@@ -252,23 +276,42 @@ function assessBlessing(item) {
       /新婚快乐/u.test(e.quote.quote) ? ['新婚'] : []))]};
 }
 
-function addBlessingRoles(item) {
+// In archived narratives a speaker can act out a past invitation.
+// Require both a quoted-dialogue introduction and a reply in the story,
+// bracketed by archive citations. An unanchored present offer stays eligible.
+function enactedOffer(text,span,story) {
+  if (!story || !story.evidence.some(q=>q.end<=span.start && q.turn===span.turn) ||
+      !story.evidence.some(q=>q.start>=span.end && q.turn===span.turn)) return false;
+  const lead=text.slice(0,span.start).split(/[。！？!?；;\n]/u).at(-1);
+  const next=text.slice(span.end);
+  return /(?:说|问|提议|建议|叫)(?:走|来|咱|我们|一起|去|不如|要不)[^。！？!?；;\n]{0,36}$/u.test(lead) &&
+    /^[。！？!?；;]\s*(?:他|她|对方|人家)(?:却|还|就|又|马上|当时|也)?(?:说|问|嫌|笑|摇头|点头|拒绝|同意|答应|回答|回了|不肯)/u.test(next);
+}
+
+export function addBlessingRoles(item) {
   const units = textUnits(item.text ?? '');
+  const scope=interactionScopes(item.text ?? '', units);
+  const story=item.elements.find(e=>e.source==='婚礼题库读解' && e.path==='story' && e.archiveDigest===digest(item.text));
   const elements = item.elements.map(element => {
-    const scoreEvidence = element.evidence.filter(span=>cleanSpan(item.text,units,span));
     const blessingRole = interpretRole(element);
+    const scoreEvidence = element.evidence.filter(span=>cleanSpan(item.text,units,span,blessingRole) && scope(span)!==null &&
+      !(blessingRole==='invitation' && element.source==='显式文字线索' && enactedOffer(item.text,span,story)));
     const operation = blessingRole === 'wish' ? 'sustain' :
       element.theme === '期待未来' && blessingRole === 'context' ? null : element.operation;
     return {...element,blessingRole,scoreEvidence,operation:scoreEvidence.length ? operation : null};
   });
   const updated = {...item,elements};
-  const blessingIntent = assessBlessing(updated);
-  const turns = new Set(blessingIntent.evidence.map(e=>e.quote.turn));
+  const blessingIntent = assessBlessing(updated,scope);
+  const turns = new Set(blessingIntent.evidence.map(e=>scope(e.quote)));
   if (turns.size) {
     for (const e of elements) {
-      e.scoreEvidence = e.scoreEvidence.filter(span=>turns.has(span.turn));
+      e.scoreEvidence = e.scoreEvidence.filter(span=>turns.has(scope(span)));
       if (!e.scoreEvidence.length) e.operation = null;
     }
+  }
+  for (const e of elements) {
+    if (e.source==='显式文字线索' && e.scoreEvidence.length && e.evidence.length!==e.scoreEvidence.length)
+      e.meaning=e.scoreEvidence[0].quote;
   }
   return {...updated,blessingIntent};
 }
@@ -276,7 +319,7 @@ function addBlessingRoles(item) {
 function priority(element, context) {
   if (context.source === 'unspecified') return {rank:0,match:null};
   const labels=[element.theme,...element.tags,...(element.contextTags??[])].map(s=>s.toLowerCase());
-  const text=[element.meaning,...element.evidence.map(e=>e.quote)].join(' ').toLowerCase();
+  const text=[element.meaning,...(element.scoreEvidence??element.evidence).map(e=>e.quote)].join(' ').toLowerCase();
   const focus=context.focus.map(s=>s.toLowerCase());
   // Explicit priorities run from left to right; name and description provide lower-priority cues.
   const matches = focus.findIndex(f=>labels.some(t=>t.includes(f)||f.includes(t))||text.includes(f));
@@ -289,6 +332,8 @@ function priority(element, context) {
 // Replay old research files from their accepted evidence; never promote a held reader verdict.
 export function upgradeBlessingAnalysis(analysis) {
   if (analysis.blessingSchema === 1) return analysis;
+  assert.ok(analysis.blessingSchema == null && !analysis.items.some(i=>i.blessingIntent || i.elements.some(e=>'scoreEvidence' in e)),
+    '分析格式不完整或版本未知，请从原文重新分析');
   const items = analysis.items.map(item => {
     const updated = addBlessingRoles(item);
     if (item.selected !== null && !updated.elements[item.selected]?.operation)
@@ -346,7 +391,7 @@ async function weddingMaterial(rows) {
 
 async function arrangeWithReader(reader, items, scene, purpose) {
   const candidates=items.filter(i=>i.elements.some(e=>e.operation)).map(i=>({id:i.id,elements:i.elements
-    .filter(e=>e.operation).map(e=>({ref:e.ref,meaning:e.meaning,theme:e.theme,quotes:e.evidence.map(q=>q.quote)}))}));
+    .filter(e=>e.operation).map(e=>({ref:e.ref,meaning:e.meaning,theme:e.theme,quotes:(e.scoreEvidence??e.evidence).map(q=>q.quote)}))}));
   if(!candidates.length)return null;
   const prompt='按创作场景、受众、目的与优先项，从每条已有候选中选择最贴合的一个，用其 ref；不适合时选 null。不得新造事实或候选。只返回 {"choices":[{"id":"文本编号","ref":数字或null,"reason":"选择理由"}]}，每份所列文本恰好一次。另给 hookId，写出最适合作副歌核心的一个已选文本 id，或 null。';
   const answer=await reader({stage:'arrange',instructions:prompt,transcript:JSON.stringify({scene,purpose,candidates})});
@@ -386,13 +431,13 @@ export async function analyzeTexts(inputs, config = {}, {reader,verify=reader}={
     const elements=material.map((e,ref)=>({...e,ref,
       semanticBasis:e.source==='显式文字线索'?'直接用语':'原文支持的解释',
       operationBasis:e.operation?'作曲假设':null}));
-    const base={id:row.id,text:row.text,roles:row.roles,roleSource:row.roles.length?'输入附带的标签':null,
+    const base={id:row.id,text:row.text,...(research ? {sourceDigest:digest(row.text)} : {}),roles:row.roles,roleSource:row.roles.length?'输入附带的标签':null,
       selfReports:speakerStatements(row.text,units),addressCues:addressCues(row.text,units),elements,held};
     return research ? addBlessingRoles(base) : base;
   });
   const intents = rawItems.filter(item=>item.blessingIntent?.status !== 'unconfirmed')
     .flatMap(item=>item.elements.filter(e=>e.path === 'intent' && e.operation)
-      .flatMap(e=>e.evidence.map(span=>({name:e.theme,sourceId:item.id,tags:e.tags,...span}))));
+      .flatMap(e=>(e.scoreEvidence??e.evidence).map(span=>({name:e.theme,sourceId:item.id,tags:e.tags,...span}))));
   const purpose = resolveBand(config.purpose,'目的',intents);
   const items = rawItems.map(item => {
     const elements = item.elements.map(e=>({...e,purpose:priority(e,purpose),scene:priority(e,scene)}));

@@ -1,3 +1,4 @@
+import { savedBrief } from './analysis-integrity.mjs';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { analyzeTexts, arrangementBrief, upgradeBlessingAnalysis } from './contextual-semantics.mjs';
@@ -18,7 +19,8 @@ function compileAnalysis(analysis, brief) {
 }
 
 export function composeFromAnalysis(analysis, brief = {}) {
-  const research = brief.research !== undefined || (!Object.keys(brief).length && analysis.arrangementMode === 'research');
+  brief = savedBrief(analysis,brief);
+  const research = brief.research !== undefined;
   const result = compileAnalysis(research ? upgradeBlessingAnalysis(analysis) : analysis, brief);
   if (result.plan.research) result.plan.research.input = 'saved-analysis';
   return result;

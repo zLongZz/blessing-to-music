@@ -274,15 +274,17 @@ export function encodeMidiV2(midi) {
 
 /** Render the compiled piece using the existing V2 project audio chain, without writing to disk. */
 export async function renderMusicV2(piece, {
-  soundfontPath, bankPath, writeStem, maxPitchShift
+  soundfontPath, bankPath, writeStem, maxPitchShift, stableSamples=false
 } = {}) {
+  assert.equal(typeof stableSamples,'boolean','stableSamples 须为布尔值');
   if (!bankPath && !soundfontPath) bankPath = new URL('../samples/bank.json', import.meta.url);
   if (bankPath) {
     assert.ok(!soundfontPath, '请单独选择实录采样库或 SF2');
     const {renderRecorded} = await import('./recorded-render.mjs');
     const compiled = fromComposer(piece);
-    return {...await renderRecorded(compiled,{bankPath,writeStem,maxPitchShift}),midiBytes:encodeMidiV2(compiled.midi)};
+    return {...await renderRecorded(compiled,{bankPath,writeStem,maxPitchShift,stableSamples}),midiBytes:encodeMidiV2(compiled.midi)};
   }
+  assert.ok(!stableSamples,'stableSamples 仅适用于实录采样库');
   assert.ok(!writeStem && maxPitchShift === undefined, '实录分轨和采样移调上限须搭配采样库');
   const resolvedSoundfont = soundfontPath;
   const { renderSampled, masterSampled, encodeSampled } = await import('../src/sampled-render.mjs');

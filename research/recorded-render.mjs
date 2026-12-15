@@ -85,7 +85,15 @@ function decodeWave(bytes) {
   return { left, right, frames, sampleRate: format.sampleRate };
 }
 
-function pickTake(instrument, note, rotations, maxPitchShift) {
+// Pairwise comparisons must opt in on both sides. This index depends only on
+// absolute onset, never on the number of preceding notes. Stagger reuse on
+// several grids so repeated notes on regular subdivisions still vary.
+function stableTakePosition(note, ppq) {
+  const beat = Number.isFinite(note.ticks) && ppq>0 ? note.ticks/ppq : note.time;
+  return Math.floor(beat/4) + Math.floor(beat) + Math.floor(beat*2) + Math.floor(beat*4);
+}
+
+function pickTake(instrument, note, rotations, maxPitchShift, position) {
   const detached = instrument.kind !== 'piano' && note.duration < shortSeconds[instrument.kind];
   const desired = note.articulation ?? (detached ? 'short' : 'sustain');
   const velocity = Math.round(note.velocity * 127);
@@ -99,6 +107,7 @@ function pickTake(instrument, note, rotations, maxPitchShift) {
     if (cost < distance) { distance = cost; best = group; }
   }
   if (!best) return null;
+  if (position !== undefined) return {take:best.takes[position % best.takes.length],desired};
   const rotationKey = note.midi + '/' + best.layer;
   const index = rotations.get(rotationKey) ?? 0;
   rotations.set(rotationKey, (index + 1) % best.takes.length);
@@ -221,7 +230,8 @@ function finishMix({ left, right, room }, sharedGain) {
   return {peak:peak * gain,gain};
 }
 
-export async function renderRecorded(piece, {bankPath, writeStem, maxPitchShift} = {}) {
+export async function renderRecorded(piece, {bankPath, writeStem, maxPitchShift, stableSamples=false} = {}) {
+  if (typeof stableSamples !== 'boolean') throw new TypeError('stableSamples 须为布尔值');
   if (!Number.isFinite(piece.duration) || piece.duration <= 0 ||
       (maxPitchShift !== undefined && (!Number.isInteger(maxPitchShift) || maxPitchShift < 0)))
     throw new RangeError('实录时长或采样移调上限无效');
@@ -245,7 +255,8 @@ export async function renderRecorded(piece, {bankPath, writeStem, maxPitchShift}
       if (!isByte(note.midi) || !Number.isFinite(note.time) || note.time < 0 ||
           !Number.isFinite(note.duration) || note.duration <= 0 || !Number.isFinite(note.velocity) ||
           note.velocity < 0 || note.velocity > 1) throw new Error('MIDI 音符参数无效');
-      const match = pickTake(instrument,note,rotations,maxPitchShift);
+      const position = stableSamples ? stableTakePosition(note,piece.midi.header?.ppq) : undefined;
+      const match = pickTake(instrument,note,rotations,maxPitchShift,position);
       if (!match) throw new Error('没有满足移调限制的采样：' + track.name + ' · MIDI ' + note.midi);
       const {take,desired} = match;
       const shift = note.midi - take.root;
@@ -276,5 +287,5 @@ export async function renderRecorded(piece, {bankPath, writeStem, maxPitchShift}
       await writeStem(track.name,Buffer.from(await encode(stem)));
     }
   }
-  return {wavBytes:Buffer.from(bytes),duration:frames/rate,sampleRate:rate,renderer:'recorded-samples',peak,gain,instruments};
+  return {wavBytes:Buffer.from(bytes),duration:frames/rate,sampleRate:rate,renderer:'recorded-samples',peak,gain,instruments,...(stableSamples ? {stableSamples:true} : {})};
 }

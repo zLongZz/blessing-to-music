@@ -22,7 +22,7 @@
 
 科研语义接口返回版本 2.2，task 记录工具的创作任务，scene 记录使用场合，purpose 可指定创作侧重，items[].blessingIntent 记录每条发言的实际用意、凭据和原文支持的对象。毕业快乐可提供“毕业”事件线索，实际场合仍可留空。原始 elements 和 held 供复核，scoreEvidence 保存可用于编排的引文。直接祝愿记为 explicit，有同条发言支持的关怀或连接在一起的未来与关怀表达记为 contextual。证据不足的留言记为 unconfirmed，仍可查看原文。整批都缺少可用材料时输出 no-material。
 
-传入新的祝福文本可使用默认离线规则，或接入读解器并核验其 blessingRole 和原文。离线规则只覆盖部分中文表达。显式启用 wedding 题库时，全文摘要值吻合且有可核对引文的已存读解也可支持含蓄祝福，basis 记录 archived-reading。这些模拟留言用于工程预实验。转写错误导致关键原句丢失时，可校对转写后重跑。
+传入新的祝福文本可使用默认离线规则，或接入读解器并核验其 blessingRole 和原文。离线规则只覆盖部分中文表达，仍可能误判转述和间接邀约。可对照 `analysis.json` 中的原文和引文，核实谁在说话、祝福谁。显式启用 wedding 题库时，全文摘要值吻合且有可核对引文的已存读解也可支持含蓄祝福，basis 记录 archived-reading。这些模拟留言用于工程预实验。转写错误导致关键原句丢失时，可校对转写后重跑。
 
 ### 可选项与文本编排
 
@@ -95,6 +95,42 @@ node --test test/research-arrangement.test.mjs
 ```
 
 重用科研分析时用 --analysis 指向 analysis.json，可另给新的编排配置。仅加载 analysis.json 会沿用其中的场景、目的，按本轮编排配置或默认值重编。旧配置已含场景、目的且采用原编排时沿用原入口；显式设置 arrangement.research 可切换到科研版；在只有场景和目的的配置中加上 "task":"blessing" 也可使用科研入口。旧科研分析可从已保存且能定位的原句升级，读解器已放弃的条目继续保留；要补提旧分析没有记录的新线索需从原文再运行。设置 scene 或 purpose 即重排依据相同的语义候选。可在 arrangement.research 中设置 duration、tempo、instrumentCount 或 parts、form、tonality、harmony 和 candidates。参考两个范例中的 JSON 结构。
+
+## 留言选择与局部奏法
+
+以[毕业配置](../examples/text-to-music/research-graduation.json)为例，把下面的字段加入已有的 `arrangement.research` 对象，保留原来的时长和配器。留言编号取自[输入文件](../examples/text-to-music/graduation.jsonl)的 `id`。
+
+```json
+{
+  "expression": "expressive",
+  "protectTurns": true,
+  "requiredSourceIds": ["G01"],
+  "protectedSourceIds": ["G02"],
+  "capacityHints": true
+}
+```
+
+- `requiredSourceIds` 要求完整保留指定来源的入谱阶段。缺少来源、证据不足或曲式容纳不下时，`song-plan.json` 中的 `research.status` 为 `infeasible`，程序退出码为 1。先查 `research.reason`。
+- `protectedSourceIds` 指定希望优先保留的留言。自动曲式下打开 `protectTurns` 可尽量保留叙事转折，短曲仍可能只保留一部分。查看 `research.decisions.form.sourceConstraints` 和 `turnProtection` 了解取舍。
+- `capacityHints` 在 `research.decisions.form.capacityHints` 列出按当前候选谱和曲式估算的时长档位。它不会改变实际时长，也不保证给出最短可行时长。
+- `sourceOrder` 默认按输入顺序（`input`）处理。设为 `stable` 可减少留言重排带来的变化，建议给每条留言固定编号。时长有限时，仍可能有整条留言未入曲。
+- `expression` 默认是 `standard`。设为 `expressive` 时，程序根据原话尝试局部留白、应答或延长句尾。`research.decisions.musicGestures` 记录每段采用或跳过的原因。
+
+若要比较两种写法，在两份配置的顶层都加入 `"render": {"stableSamples": true}`，使同一采样层按绝对拍点选择录音。此选项仅用于实录库，使用 SF2 时请关闭。
+
+### 重放已保存的编曲
+
+首次运行上面的毕业示例后，使用同一套音源和保存的编排配置重放。
+
+```sh
+node btm.mjs --analysis research-graduation-out/analysis.json \
+  --config research-graduation-out/arrangement-config.json \
+  --sample-bank samples/bank.json --stems --out research-graduation-replay
+```
+
+重放前会复核来源编号、引文位置、发言轮次和选择记录。新分析另存原文摘要，用于发现文本变化。旧分析缺少摘要时仍核验引文。若提示证据失效，或想补提旧分析漏掉的表达，请从原文重新生成。祝福任务不能与 `baseSpec` 等传统整谱编辑选项混用。
+
+维护离线演示时，在仓库根目录执行 `node demo/workbench/rebuild.mjs` 重新生成两套内嵌试听、波形与乐段数据。加上 `--check` 可核对结果，不会改写演示文件。
 
 ## 验证分工
 

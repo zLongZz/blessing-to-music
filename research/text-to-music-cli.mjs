@@ -1,3 +1,5 @@
+import { savedBrief } from './analysis-integrity.mjs';
+import { isDeepStrictEqual } from 'node:util';
 import { parseArgs } from 'node:util';
 import { readFile,writeFile,mkdir,mkdtemp,rename,rm,lstat,realpath,stat } from 'node:fs/promises';
 import { resolve,dirname,join,extname,relative,sep,isAbsolute } from 'node:path';
@@ -43,6 +45,7 @@ if (values.recordings && (await stat(values.recordings)).isDirectory()) {
   if (rel !== '..' && !rel.startsWith('..'+sep) && !isAbsolute(rel)) throw new Error('请把输出目录放在录音源目录之外，避免下一轮误读自己的试听音频');
 }
 
+let resolvedBrief;
 const config = values.config ? JSON.parse(await readFile(values.config,'utf8')) : {};
 if (values.score) {
   if (config.music?.baseSpec !== undefined || config.arrangement?.baseSpec !== undefined)
@@ -89,10 +92,11 @@ async function loadSeries() {
     const analysis = JSON.parse(await readFile(values.analysis, 'utf8'));
     if (!Array.isArray(analysis.items) || !analysis.selection) throw new Error('输入须为 analyzeTexts 的完整输出');
     const requested = {...config.music, ...config.arrangement};
-    if (!Object.keys(requested).length && (analysis.arrangementMode === 'research' || config.task === 'blessing' ||
-        config.scene !== undefined || config.purpose !== undefined)) requested.research = {};
-    const brief = await useRecordedInstruments(requested);
-    const result = composeFromAnalysis(brief.research ? retargetAnalysis(analysis,config) : analysis, brief);
+    resolvedBrief = await useRecordedInstruments(savedBrief(analysis,requested,config));
+    const changed = resolvedBrief.research ? retargetAnalysis(analysis,config) : analysis;
+    // Repeating the same commission must not replace a reader's selection.
+    const same = isDeepStrictEqual(changed.scene,analysis.scene) && isDeepStrictEqual(changed.purpose,analysis.purpose);
+    const result = composeFromAnalysis(same ? analysis : changed, resolvedBrief);
     return {seed:analysis.selection.seed, rounds:[result]};
   }
   const rows = await inputTexts();
@@ -100,11 +104,12 @@ async function loadSeries() {
   const adapter=values.reader?await import(pathToFileURL(resolve(values.reader)).href):null;
   const reader=adapter?.interpretText??adapter?.interpretBlessing;
   if(adapter && typeof reader!=='function')throw new Error('读解模块须导出 interpretText');
-  return composeTextSeries(rows,{...config,arrangement:await useRecordedInstruments(arrangementBrief(config))},{reader,verify:adapter?.verifyText??reader});
+  resolvedBrief = await useRecordedInstruments(arrangementBrief(config));
+  return composeTextSeries(rows,{...config,arrangement:resolvedBrief},{reader,verify:adapter?.verifyText??reader});
 }
 async function writeMusic(series,temp) {
   const index={seed:series.seed,rounds:[]};
-  await json(temp,'arrangement-config.json',{arrangement:{...config.music,...config.arrangement}});
+  await json(temp,'arrangement-config.json',{arrangement:resolvedBrief,...(config.render?{render:config.render}:{})});
   for(const [n,{analysis,plan,spec,piece,notation}] of series.rounds.entries()){
     const folder=series.rounds.length===1?'.':'round-'+String(n+1).padStart(2,'0');
     const dest=join(temp,folder);
@@ -140,6 +145,7 @@ async function writeMusic(series,temp) {
             if (!/^[a-zA-Z][\w-]*$/.test(name)) throw new Error('分轨名称须使用字母、数字、下划线或连字符');
             return writeFile(join(stemDirectory,name+'.wav'),bytes);
           } : undefined,
+          stableSamples:config.render?.stableSamples,
           maxPitchShift:values['sample-bank'] ? config.render?.maxPitchShift : undefined
         });
         const {wavBytes,midiBytes,...report} = render;

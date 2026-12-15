@@ -1,3 +1,4 @@
+import { savedBrief, validateAnalysis, scopedEmotionEvidence } from './analysis-integrity.mjs';
 import assert from 'node:assert/strict';
 import { planBaselineMusic } from './arrangement-baseline.mjs';
 import { collectEmotionTurns } from './arrangement-evidence.mjs';
@@ -124,7 +125,7 @@ function materialRecord(item, places, originalPlaces, excluded, deferred) {
 
 /** From a saved V2.1 analysis and a creative brief to an editable V2 score and its decisions. */
 export function arrangeMusic(analysis, brief = {}) {
-  if (analysis?.arrangementMode === 'research' && !Object.keys(brief).length) brief = {research:{}};
+  brief = savedBrief(analysis,brief);
   assert.ok(Array.isArray(analysis?.items), '须提供语义分析结果');
   const {emotionSelection = true, emotionPerformance = true, excludedSourceIds = [],
     performance = {}, ...scoreOptions} = brief;
@@ -134,12 +135,13 @@ export function arrangeMusic(analysis, brief = {}) {
   assert.ok(performance && typeof performance === 'object' && !Array.isArray(performance), 'performance 须为对象');
   if (brief.baseSpec === undefined && (brief.placements !== undefined || brief.protectedSections !== undefined))
     throw new Error('指定既有段落或锁定段落时，请同时提供 baseSpec 或命令行 --score');
-  if (brief.research !== undefined) analysis = upgradeBlessingAnalysis(analysis);
+  if (brief.research !== undefined) analysis = validateAnalysis(upgradeBlessingAnalysis(analysis));
   const controls = {emotionSelection, emotionPerformance};
   // Compact older analysis exports may retain theme citations but omit full transcripts.
   // They still support baseline composition; source-local transitions require the original text.
   const readableItems = analysis.items.filter(item => typeof item.text === 'string' && item.text.length);
-  const evidence = collectEmotionTurns({...analysis, items: readableItems});
+  const allEvidence = collectEmotionTurns({...analysis, items: readableItems});
+  const evidence = brief.research !== undefined ? scopedEmotionEvidence(analysis,allEvidence) : allEvidence;
   if (brief.research !== undefined) {
     assert.ok(brief.baseSpec === undefined, '科研编排从候选谱目录开始，既有整谱局部编辑请使用 baseSpec');
     const bySource = bestTurns(evidence.turns.filter(turn => !excludedSourceIds.includes(turn.sourceId)));

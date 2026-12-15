@@ -3,8 +3,9 @@ import { parsePhrase, pitchForDegree, resolveScale } from './music-function-v2.m
 import { operators } from '../src/semantic-evidence.mjs';
 import { applyTurnPerformance } from './arrangement-performance.mjs';
 
+import { applyMusicGestures } from './expressive-gestures.mjs';
 import { matchDevelopment } from './research-motif-match.mjs';
-import { narrativeStages, sourceStages, semanticLayout } from './research-form.mjs';
+import { narrativeStages, sourceStages, semanticLayout, protectTurns } from './research-form.mjs';
 
 const instruments = {
   piano: {name:'钢琴', family:'键盘', program:0, range:[21,108]},
@@ -166,20 +167,75 @@ function formBars(bars, form) {
   return Array.from({length:sections}, (_, index) => base + Number(index < bars % sections));
 }
 
-function chooseMaterial(analysis, excluded) {
+// Return the canonical source order separately from the theme buckets. When
+// two records have the same opening but different continuations, the first
+// record must not determine the position of the second in stable mode.
+function chooseMaterial(analysis, excluded, stable) {
+  // Generated IDs already derive from text. For paired paraphrases a shared
+  // explicit ID keeps wording out of the tie-break.
+  const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
   const groups = new Map();
   const rows = analysis.items.filter(row => !excluded.has(row.id) && row.selected !== null && row.blessingIntent?.status !== 'unconfirmed').map(row =>
     ({id:row.id, element:{...row.elements[row.selected],
       evidence:row.elements[row.selected].scoreEvidence ?? row.elements[row.selected].evidence}})).sort((a,b) =>
     Number(b.id === analysis.hookId)-Number(a.id === analysis.hookId) ||
-    b.element.purpose.rank-a.element.purpose.rank || b.element.scene.rank-a.element.scene.rank);
+    b.element.purpose.rank-a.element.purpose.rank || b.element.scene.rank-a.element.scene.rank ||
+    (stable ? compare(a.id,b.id) : 0));
   for (const row of rows) {
     const {theme,operation} = row.element;
     const key = JSON.stringify([theme,operation]);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
-  return [...groups.values()];
+  return {groups:[...groups.values()],rows};
+}
+
+// A slot is a distinct stage after merging identical source sequences.
+// Different required IDs may share a slot. Repeated fixed-form slots count once.
+function sourceReport(ids, material, included, excluded, known) {
+  return ids.map(id=>{
+    const slots = material.filter(group=>group.some(row=>row.id===id));
+    const kept = slots.filter(group=>included.has(group)).length;
+    const status = !known.has(id) ? 'unknown' : excluded.has(id) ? 'excluded' :
+      !slots.length ? 'unscored' : kept===slots.length ? 'complete' : kept ? 'partial' : 'deferred';
+    return {id,status,needed:slots.length,kept};
+  });
+}
+
+// A priority may be absent or lose to a hard constraint. Report the accepted
+// evidence that actually competed, separately from protected/required IDs.
+function focusReport(analysis, material, included) {
+  return ['purpose','scene'].flatMap(field=>(analysis[field]?.focus ?? []).map(term=>{
+    const candidates = new Set(), assigned = new Set();
+    for (const group of material) for (const row of group) {
+      const rank = row.element[field];
+      if (!(rank?.rank>1 && rank.match===term)) continue;
+      candidates.add(row.id);
+      if (included.has(group)) assigned.add(row.id);
+    }
+    return {field,term,status:assigned.size ? 'assigned' : candidates.size ? 'deferred' : 'unmatched',
+      candidates:[...candidates],assigned:[...assigned]};
+  }));
+}
+
+function minFormBars(form, count) {
+  if (form === 'auto') return count;
+  if (form === 'single') return count <= 1 ? 1 : Infinity;
+  if (form === 'paired') return count <= 2 ? 2 : Infinity;
+  return form === 'sections' && count <= 3 ? 3 : 4*(count-1)+1;
+}
+
+// This is a read-only capacity check for the same candidate, not a promise
+// that an arbitrary title, tempo or score can be retimed without editing.
+function capacityHints(winner, timing, minBars, form, total, required) {
+  const grid = [...new Set([timing.target,60,75,90,120,180])].filter(t=>t>=timing.target).sort((a,b)=>a-b);
+  const trials = grid.map(seconds=>{
+    const trial = solveTiming(winner.width,{...timing,target:seconds,min:seconds,max:seconds,policy:'strict'},minBars);
+    const slots = form==='auto' ? trial.bars : sectionCount(trial.bars,form);
+    return {seconds,slots,feasible:trial.allowed,all:trial.allowed && slots>=total};
+  });
+  return {candidateId:winner.id,requested:timing.target,stages:total,requiredStages:required,trials,
+    firstAllOnGrid:trials.find(r=>r.all)?.seconds ?? null};
 }
 
 function assemble(candidate, parts, options) {
@@ -216,7 +272,7 @@ function assemble(candidate, parts, options) {
     sections.push({role,blessingRole:gesture, bars, meter, startBeat, beats, theme:rows[0].element.theme, operation:rows[0].element.operation,
       ...(embeddedCare ? {embeddedCare:{sourceId:embeddedCare.id,quote:embeddedCare.span,atBeat:(bars-.5)*width}} : {}),
       sourceIds:[...new Set(rows.map(row => row.id))], motifId:candidate.id, key:local.key, mode:local.mode,
-      lyricMaterial:rows.map(row => ({id:row.id,ref:row.element.ref,meaning:row.element.meaning,quotes:row.element.evidence,...(row.phase ? {phase:row.phase,turnId:row.turnId} : {})}))});
+      lyricMaterial:rows.map(row => ({id:row.id,ref:row.element.ref,meaning:row.element.source==='显式文字线索' ? row.element.evidence.map(q=>q.quote).join(' / ') : row.element.meaning,quotes:row.element.evidence,...(row.phase ? {phase:row.phase,turnId:row.turnId} : {})}))});
     for (let bar = 0; bar < bars; bar++) {
       for (const part of parts) {
         const closing = section === layout.length-1 && bar === bars-1 && candidate.timing.bars > 1;
@@ -256,24 +312,39 @@ export function planResearchMusic(analysis, brief, evidence) {
   const {research:request, title = analysis.scene.name+' · '+analysis.purpose.name,
     tonicMidi:key = 62, mode = 'major', excludedSourceIds = [], emotionPerformance = true, performance = {}} = brief;
   assert.ok(request && typeof request === 'object' && !Array.isArray(request), 'research 须为配置对象');
-  const {form = 'auto'} = request;
+  const {form = 'auto', sourceOrder = 'input', requiredSourceIds = [], protectedSourceIds = []} = request;
+  assert.ok(request.expression===undefined || ['expressive','standard'].includes(request.expression),
+    'expression 须为 expressive 或 standard');
+  assert.ok(['input','stable'].includes(sourceOrder),'sourceOrder 须为 input 或 stable');
+  for (const [name,ids] of Object.entries({requiredSourceIds,protectedSourceIds}))
+    assert.ok(strings(ids) && new Set(ids).size===ids.length,name+' 须为不重复的留言编号数组');
+  for (const option of ['capacityHints','protectTurns'])
+    assert.ok(request[option]===undefined || typeof request[option]==='boolean',option+' 须为布尔值');
   assert.ok(['auto','bars','single','paired','sections'].includes(form) && midiByte(key), '研究版曲式或主音无效');
   const {tonality:keys = [{key,mode}], harmony = [['1','3','5']], replyDelayBeats = 0} = request;
   assert.ok(Array.isArray(keys) && keys.length && keys.every(row => row && midiByte(row.key)), '分段调性须给出 MIDI 主音');
   const tonality = keys.map(row => ({...row, mode:row.mode ?? mode, scale:resolveScale(row.mode ?? mode)}));
   assert.ok((form !== 'single' || keys.length === 1) && (form !== 'paired' || keys.length <= 2), '指定曲式容纳不了分段调性');
-  const minBars = form === 'auto' ? keys.length : form === 'paired' ? 2 : form === 'sections' && keys.length <= 3 ? 3 :
-    keys.length === 1 ? 1 : 4*(keys.length-1)+1;
   assert.ok(Array.isArray(harmony) && harmony.length && harmony.every(chord =>
     Array.isArray(chord) && chord.length === 3 && chord.every(pitch => typeof pitch === 'string' && /^[b#]?-?\d+$/.test(pitch))),
     '和声输入为包含三个音级的和弦序列');
   assert.ok(Number.isFinite(replyDelayBeats) && replyDelayBeats >= 0 && replyDelayBeats <= .125, '回应偏移须为 0 至 0.125 四分拍');
   const timing = readTiming(request, brief);
   const excluded = new Set(excludedSourceIds);
-  const groups = chooseMaterial(analysis,excluded);
+  const stable = sourceOrder==='stable';
+  const {groups,rows} = chooseMaterial(analysis,excluded,stable);
   const operations = new Set(groups.flat().map(row => row.element.operation));
   const turns = brief.emotionSelection === false ? [] : evidence.turns;
-  const stages = narrativeStages(analysis,groups,turns);
+  const stages = narrativeStages(analysis,groups,turns,stable ? rows : undefined);
+  const material = stages.length ? stages : groups;
+  const known = new Set(analysis.items.map(item=>item.id));
+  const requiredIds = new Set(requiredSourceIds);
+  const required = new Set(material.filter(group=>group.some(r=>requiredIds.has(r.id))));
+  const minBars = minFormBars(form,Math.max(keys.length,required.size));
+  const report = included=>({
+    protected:sourceReport(protectedSourceIds,material,included,excluded,known),
+    required:sourceReport(requiredSourceIds,material,included,excluded,known)
+  });
   const eligibleIds = new Set(groups.flat().map(row=>row.id));
   const focus = analysis.purpose.source === 'user';
   const sequences = analysis.items.filter(item=>eligibleIds.has(item.id)).map(item =>
@@ -307,6 +378,15 @@ export function planResearchMusic(analysis, brief, evidence) {
   const intentDecisions = analysis.items.map(item=>({sourceId:item.id,status:item.blessingIntent?.status ?? 'legacy',
     evidence:item.blessingIntent?.evidence ?? []}));
   const makePlan = fields => ({title, sections:[], research:{version:3,parts,decisions,intentDecisions,...fields}});
+  if (stable) decisions.form.sourceOrder=sourceOrder;
+  if (analysis.purpose.focus?.length || analysis.scene.focus?.length)
+    decisions.form.focus=focusReport(analysis,material,new Set());
+  if (protectedSourceIds.length || requiredSourceIds.length) {
+    const constraints = decisions.form.sourceConstraints = report(new Set());
+    if (constraints.required.some(r=>!r.needed) || !Number.isFinite(minBars))
+      return {plan:makePlan({status:'infeasible',reason:!Number.isFinite(minBars)
+        ? '指定曲式无法完整容纳必须入曲的留言' : '必须入曲的留言缺失、被排除或不具备编排依据'}),spec:null};
+  }
   if (!groups.length) return {plan:makePlan({status:'no-material', reason:'没有可由本条原话支持且获选的祝福材料'}),spec:null};
   const ranked = readCandidates(request).map(candidate => {
     const time = solveTiming(candidate.width,timing,minBars);
@@ -336,16 +416,35 @@ export function planResearchMusic(analysis, brief, evidence) {
   const audit = ranked.map(({id,title,source,meter,eligible,reason,score,representativeScore,alignment,scene,purpose,semantics,timing:time}) =>
     ({id,title,source,meter,eligible,reason,score,representativeScore,alignment,scene,purpose,semantics,timing:time}));
   const winner = ranked.find(row => row.eligible);
-  if (!winner) return {plan:makePlan({status:'infeasible', candidates:audit}),spec:null};
+  if (!winner) return {plan:makePlan({status:'infeasible', candidates:audit,
+    reason:'当前曲式、时长、速度、配器或候选限制下没有可行乐谱'}),spec:null};
   const bars = winner.timing.bars;
+  if (request.capacityHints) decisions.form.capacityHints=capacityHints(winner,timing,minBars,form,material.length,required.size);
+  const policy = {required,stable,hookId:analysis.hookId,protect:form==='auto' && request.protectTurns===true,pinned:protectedSourceIds};
   let layout;
   if (form === 'auto') {
-    layout = semanticLayout(bars, stages.length ? stages : groups, tonality.length, focus);
+    layout = semanticLayout(bars,material,tonality.length,focus,policy);
+    if (request.protectTurns === true) {
+      const {layout:next,trace}=protectTurns(layout,stages,{pinned:[...protectedSourceIds,...requiredSourceIds],hookId:analysis.hookId});
+      layout=next;
+      decisions.form.turnProtection=trace;
+    }
   } else {
     const sizes = formBars(bars,form);
-    const material = stages.length ? stages : groups;
-    const chosen = semanticLayout(sizes.length,material,sizes.length,focus);
+    const chosen = semanticLayout(sizes.length,material,sizes.length,focus,policy);
     layout = sizes.map((size,i)=>({bars:size,group:chosen[i].group}));
+  }
+  const included = new Set(layout.map(row=>row.group));
+  if (decisions.form.focus) decisions.form.focus=focusReport(analysis,material,included);
+  if (decisions.form.sourceConstraints) {
+    const constraints = decisions.form.sourceConstraints = report(included);
+    const protection = decisions.form.turnProtection;
+    if (protection) for (const row of constraints.protected) {
+      if (row.status !== 'complete' && !protection.unresolved.some(item=>item.id===row.id))
+        protection.unresolved.push({id:row.id,status:row.status,needed:row.needed-row.kept});
+    }
+    if (constraints.required.some(row=>row.status!=='complete'))
+      return {plan:makePlan({status:'infeasible',reason:'未能完整保留必须入曲的留言',candidates:audit}),spec:null};
   }
   // If the form has room for only the opening and closing, let the omitted
   // reminder enter as a half-bar response inside its own speaker's opening.
@@ -357,8 +456,10 @@ export function planResearchMusic(analysis, brief, evidence) {
       slot.embeddedCare = cue;
   }
   decisions.form.bars = layout.map(row => row.bars);
-  const {spec:notation,sections} = assemble(winner,parts,{title,key,mode,tailSeconds:timing.tailSeconds,
+  const {spec:rawNotation,sections} = assemble(winner,parts,{title,key,mode,tailSeconds:timing.tailSeconds,
     tonality,harmony,replyDelayBeats,layout});
+  const {spec:notation,trace} = applyMusicGestures(rawNotation,sections,parts,brief,analysis);
+  if (request.expression==='expressive') decisions.musicGestures=trace;
   let spec = notation;
   const cues = [], used = new Set();
   const stagedTurns = new Set(stages.flat().map(row => row.turnId).filter(Boolean));

@@ -1,6 +1,6 @@
 {
   "name": "blessing-to-music",
-  "version": "2.2.0",
+  "version": "2.3.0-rc.2",
   "private": true,
   "description": "Turn spoken or written blessings into traceable, editable instrumental music.",
   "type": "module",
@@ -15,7 +15,8 @@
   "scripts": {
     "build": "node scripts/build-standalone.mjs",
     "test": "node --test",
-    "verify": "node scripts/verify-standalone.mjs wedding-music.mjs"
+    "verify": "node scripts/verify-standalone.mjs wedding-music.mjs",
+    "build:semantic": "node scripts/build-semantic.mjs"
   },
   "dependencies": {
     "@tonejs/midi": "2.0.28",
